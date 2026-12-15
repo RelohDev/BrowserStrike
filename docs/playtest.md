@@ -1,4 +1,4 @@
-# Pierwsza sesja firmowa · Browser Strike 0.19.0
+# Pierwsza sesja firmowa · Browser Strike 0.20.0
 
 **Cel sesji** to sprawdzenie, czy na prawdziwych komputerach łatwo wejść do meczu, płynnie sterować i zrozumieć rozstrzygnięcie każdej rundy. Zacznij od dwóch stanowisk. Pozostałe osoby mogą dołączyć, gdy skończy się pojedynek. Na serwerze działa jedna wspólna arena LAN.
 
@@ -24,6 +24,7 @@ Przed wyjściem z Hali 02 zwróć uwagę na plakaty i górny rząd okien na Wyso
 | Próba | Czynności | Wynik do zapisania |
 | --- | --- | --- |
 | 1 na 1, ok. 5 min | Wybierz Halę 02 i **Graj w LAN**. Druga osoba dołącza pod tym samym adresem. Rozegraj trzy rundy. Na jednym komputerze na krótko przerwij połączenie z grą, pozostaw kartę otwartą i przywróć połączenie. | Po każdej rundzie zgodny wynik i tabela. Powrót do tego samego składu, bez powtórnego punktu. |
+| Terminal Północny, 10–15 min | Wybierz 12 na 12. W lobby porównaj oba składy, a w rozgrzewce rozbijcie jedną szybę. Wejdź drabiną przy starcie i zejdź schodami. W drugiej próbie wróć po rozłączeniu w tej samej rundzie. | Zapisz liczbę ludzi, liczbę botów, czas pierwszego spotkania, FPS na wiadukcie i wśród kontenerów. Sprawdź spójność przejścia przez otwór, powrót szyby w nowej rundzie i oznaczenia wysokości na radarze. |
 | Punkty A/B, 10–15 min | Wszyscy opuszczają poprzedni mecz przez menu. Gospodarz wybiera Drukarnię 6 na 6. Zacznij rozgrzewkę z botami. Jedna osoba niech dołączy dopiero po rozpoczęciu rundy. Zrób zakupy, sprawdź obie hale, schody, most i przejścia na parterze. | Nowa osoba przejmuje miejsce w kolejnej rundzie. Po trzech rundach zamiana stron i reset środków. Porównaj stan salda, obserwację sojuszników i ocenę położenia dźwięku. |
 | Ewakuacja, 10–15 min | Wszyscy opuszczają poprzedni mecz. Uruchom ewakuację. Poprowadź dwie osoby. Naciśnij F, odejdź i przywołaj obie tym samym klawiszem. Zatrzymaj grupę ponownie i poproś drugiego gracza CT, żeby przejął jedną osobę, przytrzymując E. Sprawdź zmianę wysokości i przerwanie eskorty. | Zanotuj miejsca zatrzymania postaci, mylące znaczniki, nieczytelne komunikaty oraz zwycięzcę każdej rundy. |
 | Porównanie, ok. 5 min | Powtórz [próbę 30 i 60 FPS](../README.md#szybka-próba-porównawcza). Oceń obydwa tempa i zapisz pomiary w menu pauzy. | Osobne oceny 1–5 dla ruchu, reakcji na kliknięcie, informacji o trafieniu, czytelności drużyn, dźwięku i muzyki. |

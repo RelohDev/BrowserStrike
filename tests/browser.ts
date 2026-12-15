@@ -115,9 +115,16 @@ try {
     await live(a)
     await a.waitForFunction(() => !document.querySelector('#message')?.textContent?.includes('Start za'))
     await a.keyboard.down('KeyD')
-    await a.locator('#context').filter({ hasText: 'Wejdź na skrzynię' }).waitFor({ timeout: 6500 })
+    // Read the short lateral approach window every frame. Slower locator
+    // retries can pass the far edge before the keyboard release is sent.
+    await a.waitForFunction(
+      () => document.querySelector('#context')?.textContent?.includes('Wejdź na skrzynię'),
+      undefined,
+      { timeout: 6500 },
+    )
     await a.keyboard.up('KeyD')
     await a.waitForTimeout(230)
+    assert.match(await a.locator('#context').innerText(), /Wejdź na skrzynię/)
     await a.keyboard.down('KeyW')
     await a.keyboard.down('Space')
     await a.locator('#context').filter({ hasText: 'Przerwij wspinanie' }).waitFor({ timeout: 1300 })

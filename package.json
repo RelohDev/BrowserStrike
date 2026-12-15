@@ -1,6 +1,6 @@
 {
   "name": "browser-strike",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -27,6 +27,7 @@
     "test:lobby": "node tests/lobby.ts",
     "test:soak": "node tests/soak.ts",
     "test:duel": "node tests/duel.ts",
+    "test:terminal": "BS_TERMINAL=1 node tests/network.ts && node tests/terminal.ts",
     "test:net": "node tests/network.ts",
     "format": "prettier --write 'src/**/*.{ts,css}' 'tests/*.ts' 'tools/*.ts' vite.config.ts tsconfig.json index.html",
     "test:graphics": "node tests/graphics.ts",

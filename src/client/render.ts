@@ -30,6 +30,7 @@ import { climbingHands } from './climbingHands.ts'
 import { rigMaterial, reflectHall } from './rigSurface.ts'
 import { remoteItem } from './rigActor.ts'
 import { missionRecorder } from './rigModule.ts'
+import { terminalArt } from './terminalArt.ts'
 import { Art, rgb, arena } from './art.ts'
 import { operator, firstPerson, type Actor, type Rig } from './rig.ts'
 import {
@@ -54,6 +55,7 @@ export class View {
   scene!: Scene
   camera!: FreeCamera
   art!: Art
+  port?: ReturnType<typeof terminalArt>
   level!: Level
   rig!: Rig
   marker?: ReturnType<typeof courseMarker>
@@ -155,7 +157,9 @@ export class View {
     this.builtQuality = this.quality
     this.shadows = undefined
     this.sparks = []
-    this.level = levels[id]
+    const port = id === 'terminal'
+    this.port = undefined
+    this.level = port ? { ...levels[id] } : levels[id]
     this.actors.clear()
     this.effects.clear()
     this.pickups = []
@@ -164,18 +168,18 @@ export class View {
     const s = (this.scene = new Scene(this.engine))
     s.clearColor = new Color4(0.28, 0.29, 0.31, 1)
     s.fogMode = Scene.FOGMODE_EXP2
-    s.fogDensity = 0.0105
-    s.fogColor = rgb(this.night ? '#284253' : '#b9b2a1')
+    s.fogDensity = port ? (this.night ? 0.006 : 0.0048) : 0.0105
+    s.fogColor = port ? rgb(this.night ? '#1f354d' : '#c9cfd2') : rgb(this.night ? '#284253' : '#b9b2a1')
     s.skipPointerMovePicking = true
     const cam = (this.camera = new FreeCamera('eyes', new Vector3(0, 1.64, -11), s))
     cam.minZ = 0.034
-    cam.maxZ = 105
+    cam.maxZ = port ? 465 : 105
     cam.fov = 1.222
     cam.inputs.clear()
     // A kick, climb or slide changes roll. Keep camera up aligned to all
     // three angles when looking around after that roll has ended.
     cam.updateUpVectorFromRotation = true
-    const cinema = this.quality >= 2 && !model
+    const cinema = this.quality >= 2 && !model && !port
     const hemi = new HemisphericLight('roof', new Vector3(-0.2, 0.92, 0.16), s)
     hemi.diffuse = rgb('#d1e5ff')
     hemi.groundColor = rgb('#8f94a2')
@@ -190,7 +194,7 @@ export class View {
     sun.position = sun.direction.scale(-1).normalize().scale(95)
     sun.shadowMinZ = 1
     sun.shadowMaxZ = 174
-    sun.shadowFrustumSize = 1.38 * Math.max(this.level.w, this.level.d)
+    sun.shadowFrustumSize = port ? 118 : 1.38 * Math.max(this.level.w, this.level.d)
     // A grazing fill for cloth and helmets. Only the existing model
     // receives it. Renders use the same depth and cloud gates as before.
     this.rim = undefined
@@ -211,7 +215,8 @@ export class View {
         .then(() => {
           if (this.scene === scene) this.loading = undefined
         })
-    } else this.feed = arena(a, this.level, this.quality, this.night)
+    } else if (port) this.port = terminalArt(a, this.level, this.night, sun)
+    else this.feed = arena(a, this.level, this.quality, this.night)
     if (cinema) reflectHall(s, this.level, this.quality)
     if (this.quality > 0) {
       const shadow = (this.shadows = new ShadowGenerator([0, 1024, 2048, 4096][this.quality], sun))
@@ -223,10 +228,10 @@ export class View {
       for (const m of s.meshes) if (m.name === 'caster') shadow.addShadowCaster(m, false)
     }
     this.fibres = cinema && this.quality === 3 ? fibres(s, this.level) : undefined
-    this.water = model ? undefined : wetFloor(s, this.level, this.quality)
-    this.rainfall = this.night ? rain(s, this.level, this.quality) : undefined
+    this.water = port || model ? undefined : wetFloor(s, this.level, this.quality)
+    this.rainfall = !port && this.night ? rain(s, this.level, this.quality) : undefined
     this.paper = cinema ? proofs(a, this.level) : undefined
-    this.glass = model ? undefined : glazing(s, this.level, this.quality)
+    this.glass = port || model ? undefined : glazing(s, this.level, this.quality)
     if (this.paper) this.shadows?.addShadowCaster(this.paper.sheet, false)
     const fleck = a.mat('#ffc477', 0.75)
     for (let i = 0; i < [5, 12, 22, 32][this.quality]; i++) {
@@ -238,7 +243,7 @@ export class View {
       this.sparks.push({ m, at: -999, hot: false, glass: false, asleep: false, v: { x: 0, y: 0, z: 0 } })
     }
     this.chipStart = this.sparks.length
-    if (this.glass)
+    if (this.glass || port)
       for (const m of splinters(s, [9, 12, 16, 24][this.quality]))
         this.sparks.push({ m, at: -999, hot: false, glass: true, asleep: false, v: { x: 0, y: 0, z: 0 } })
     this.rig = firstPerson(a)
@@ -308,7 +313,7 @@ export class View {
             cam,
             this.quality,
             this.level,
-            !!model,
+            !!model || port,
             this.shadows!,
             this.night,
             this.bodyLight,
@@ -347,7 +352,7 @@ export class View {
     if (e.kind === 'shot') {
       if (e.id !== local) this.fire(e.id)
       if (e.material && e.end) {
-        const fracture = e.material === 'szklo' && !!this.glass?.strike(e.end)
+        const fracture = e.material === 'szklo' && (this.port !== undefined || !!this.glass?.strike(e.end))
         const m = this.dots[this.cursor % this.dots.length]
         if (!fracture) this.cursor++
         const p = e.end
@@ -363,7 +368,7 @@ export class View {
         const dust = fracture
           ? null
           : this.art.mat(hot ? '#ffc477' : e.material === 'drewno' ? '#cd9c73' : '#c3c4c0', hot ? 0.75 : 0.05)
-        for (let i = 0; i < (hot ? 6 : fracture ? 9 : 3); i++) {
+        for (let i = 0; i < (hot ? 6 : fracture ? (this.port ? 16 : 9) : 3); i++) {
           const flake =
             this.sparks[
               fracture
@@ -571,6 +576,7 @@ export class View {
         f = Math.sin(yaw)
       this.rim.direction.set(0.86 * c - 0.32 * f, -0.77, -0.86 * f - 0.32 * c)
     }
+    this.port?.(seconds, s.broken ?? [], p)
     this.rainfall?.(seconds, p.x, p.z)
     this.feed?.(this.bodyTime * 0.001, s.left, s.round, p)
     this.fibres?.(this.bodyTime, s.effects)
@@ -582,7 +588,7 @@ export class View {
     const hurt = Math.max(0, 1 - (this.bodyTime - (this.hurt.get(id)?.time ?? -999)) / 240)
     if (s.race) this.marker ??= courseMarker(this.art)
     this.marker?.(s.race, p, yaw)
-    const lift = this.climb(p, s.race ? this.level : undefined, yaw)
+    const lift = this.climb(p, s.race || p.ladder ? this.level : undefined, yaw)
     const skid = slideWeight(p)
     cam.rotation.set(
       -pitch - 0.006 * kick * kick + lift * (p.climb && p.climb.carry?.caught ? 0.23 : 0.17),
@@ -590,7 +596,7 @@ export class View {
       0.004 * hurt + 0.0015 * kick + lift * 0.014 - skid * 0.028,
     )
     cam.fov = scopeFov(cam.fov, mission ? 0 : p.zoom, dt)
-    this.rig.root.setEnabled(!s.race && p.hp > 0 && lift < 0.44 && (!p.zoom || mission))
+    this.rig.root.setEnabled(!s.race && !p.ladder && p.hp > 0 && lift < 0.44 && (!p.zoom || mission))
     if (!s.race)
       this.rig.pose(
         p,
@@ -630,7 +636,12 @@ export class View {
       // Reliable events can precede the interpolated hp snapshot.
       if (q.hp > 0 && out !== undefined && this.bodyTime - out > 320) this.fallen.delete(q.id)
       const elapsed = q.hp ? -1 : out === undefined ? Infinity : (this.bodyTime - out) * 0.001
-      if (q.id === id || elapsed >= 3.8 || smokeLength(a, eye(q), s.effects) > 0.42) {
+      if (
+        q.id === id ||
+        elapsed >= 3.8 ||
+        (this.port && distance(p, q) > 145) ||
+        smokeLength(a, eye(q), s.effects) > 0.42
+      ) {
         actor?.root.setEnabled(false)
         continue
       }

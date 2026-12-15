@@ -19,6 +19,8 @@ const fields = [
   'pace',
   'jumpBuffer',
   'edgeGrace',
+  'ladder',
+  'useHeld',
   'climb',
   'takeoff',
   'yaw',

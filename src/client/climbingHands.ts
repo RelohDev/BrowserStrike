@@ -201,7 +201,7 @@ export function climbingHands(a: Art) {
   }
   return (p: Player, course?: Level, facing = p.yaw) => {
     const climb = p.climb
-    if (course && !climb && p.hp) {
+    if (course && !climb && !p.ladder && p.hp) {
       const eyes = eye(p)
       const motion = clamp(speed(p) / 5, 0, 1),
         skidding = slideWeight(p)
@@ -250,6 +250,29 @@ export function climbingHands(a: Art) {
       return 0
     }
     if (relaxed) for (const { wrist } of relaxed) wrist.setEnabled(false)
+    if (p.ladder && p.hp && course?.ladders) {
+      const l = course.ladders[p.ladder.index]
+      const e = eye(p)
+      for (const { wrist, sleeve, side, shade } of pair) {
+        // Stagger reaches by one rung. Each planted palm stays on its rung.
+        const stride = (p.y + 1.22) / 0.72 + (side > 0 ? 0.5 : 0)
+        const phase = stride - Math.floor(stride)
+        const t = clamp((phase - 0.47) / 0.53, 0, 1)
+        const step = Math.floor(stride) + t * t * (3 - 2 * t)
+        const rung = 0.31 + 0.72 * (step - (side > 0 ? 0.5 : 0))
+        const grip = l.dir * side
+        shade.setEnabled(false)
+        wrist.setEnabled(p.y < l.top - 0.08)
+        wrist.position.set(
+          l.x + grip * 0.255,
+          Math.min(l.top + 0.69, rung),
+          l.z - l.dir * (0.247 + 0.09 * Math.sin(t * Math.PI)),
+        )
+        wrist.rotation.set(-0.35, l.dir > 0 ? 0 : Math.PI, -side * 0.48)
+        alignSleeve(wrist, sleeve, e.x + grip * 0.27, e.y - 0.47, e.z - l.dir * 0.15)
+      }
+      return 0
+    }
     if (!climb || !p.hp) {
       for (const { wrist, shade } of pair) {
         wrist.setEnabled(false)

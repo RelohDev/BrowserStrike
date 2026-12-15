@@ -221,7 +221,7 @@ test('Ścieżki obejmują całą dostępną mapę i co najmniej 95% prób ruchu'
         goal = pick(),
         path = nav.path(from, goal)
       const p = body({ ...from, y: 0 }, 0)
-      for (let i = 0; i < 1350 && distance(p, goal) > 0.68; i++) {
+      for (let i = 0; i < (level.id === 'terminal' ? 6000 : 1350) && distance(p, goal) > 0.68; i++) {
         const v = nav.nextPoint(p, path)
         const yaw = Math.atan2(v.x - p.x, v.z - p.z)
         motion.step(p, { ...idle(yaw), z: 1 }, 40)

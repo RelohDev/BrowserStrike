@@ -1,13 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { levels, point } from '../src/shared/level.ts'
+import { halls, levels, point } from '../src/shared/level.ts'
 import { body } from '../src/shared/rules.ts'
 import { overhead, Suspension, stopAngle } from '../src/client/suspension.ts'
 
 const gallery = overhead(levels.drukarnia).find((p) => p.mark === 'link')!
 test('Mocowania tablic i skrajne położenie lamp zachowują prześwit nad pełnym skokiem', () => {
   let count = 0
-  for (const l of Object.values(levels)) {
+  for (const l of Object.values(halls)) {
     const list = overhead(l)
     assert.equal(list.length, l.id === 'drukarnia-mala' ? 1 : l.id.startsWith('drukarnia') ? 9 : 0)
     for (const p of list) {

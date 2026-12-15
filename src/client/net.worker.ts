@@ -39,6 +39,7 @@ const send = (d: unknown) => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(encode(d))
 }
 function reconcile(packet: Snapshot) {
+  if (packet.broken) physics.syncBroken(packet.broken)
   const id = hello!.id,
     p = packet.people[id],
     newRound = !s || s.epoch !== packet.epoch || s.round !== packet.round || s.tick > packet.tick
@@ -201,7 +202,15 @@ self.onmessage = async (e: MessageEvent) => {
     edge |=
       d.i.bits &
       ~cmd.bits &
-      (keys.fire | keys.jump | keys.reload | keys.zoom | keys.drop | keys.slide | keys.cancel | keys.signal)
+      (keys.fire |
+        keys.use |
+        keys.jump |
+        keys.reload |
+        keys.zoom |
+        keys.drop |
+        keys.slide |
+        keys.cancel |
+        keys.signal)
     cmd = { ...d.i, slot: d.i.slot >= 0 ? d.i.slot : cmd.slot, view: cmd.view }
     if (d.clear) {
       edge = 0

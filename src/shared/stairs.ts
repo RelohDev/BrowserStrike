@@ -61,12 +61,12 @@ function runs(level: Level) {
   inclines.set(level, list)
   return list
 }
-export function gradient(level: Level, p: Vec) {
+export function gradient(level: Level, p: Vec, fade = 0.22) {
   for (const r of runs(level)) {
     if (Math.abs(p.x - r.x) > r.half) continue
     const u = (p.z - r.base) * r.dir
     if (u <= 0 || u >= r.length || Math.abs(p.y - r.pitch * u) > 0.095) continue
-    const edge = Math.min(1, u / 0.22, (r.length - u) / 0.22)
+    const edge = Math.min(1, u / fade, (r.length - u) / fade)
     return r.dir * r.pitch * edge
   }
   return 0

@@ -4,13 +4,14 @@ import { clamp, type Vec } from './level.ts'
 export const HZ = 60,
   STEP = 1000 / HZ,
   gravity = 18,
-  VERSION = 13
+  VERSION = 14
 export const modes = ['duel', 'mission', 'rescue'] as const
 export const skills = ['Łatwy', 'Normalny', 'Trudny']
 export const profiles = ['Aktywny', 'Ruchomy', 'Nieruchomy']
 export type Rules = {
   course?: boolean
   custom?: boolean
+  terminal?: boolean
   expanded?: boolean
   night?: boolean
   lobby?: boolean
@@ -22,6 +23,15 @@ export type Rules = {
   profile: number
   seed: number
   brake: number
+}
+export function levelId(r: Rules) {
+  if (r.mode === 'duel') return r.expanded ? 'hala-02' : 'hala-01'
+  if (r.terminal || r.size === 12) return 'terminal'
+  return r.size === 2 ? 'drukarnia-mala' : r.size === 3 ? 'drukarnia-srednia' : 'drukarnia'
+}
+export function roundTicks(r: Rules) {
+  if (levelId(r) === 'terminal') return HZ * (r.mode === 'rescue' ? 180 : 150)
+  return r.mode === 'duel' ? 3600 : r.size === 2 ? 3300 : 4200
 }
 export const standard: Rules = {
   starter: 1,
@@ -295,6 +305,8 @@ export type Body = Vec & {
   crouch: number
   land: number
   impact: number
+  ladder: import('./ladder.ts').Ride | 0
+  useHeld: boolean
   climb: Ascent | 0
   takeoff: { y: number } | 0
   slide: number
@@ -317,6 +329,8 @@ export function body(pos: Vec, side: number): Body {
     crouch: 0,
     land: 0,
     impact: 0,
+    ladder: 0,
+    useHeld: false,
     climb: 0,
     takeoff: 0,
     slide: 0,
@@ -369,6 +383,7 @@ export type EscortPose = Pick<Body, 'yaw' | 'vx' | 'vy' | 'vz' | 'pace' | 'groun
 export type Hostage = { pos: Vec; leader: number; saved: boolean; waiting?: boolean; gait?: EscortPose }
 export type Phase = 'warmup' | 'waiting' | 'ready' | 'live' | 'break' | 'over'
 export type Snapshot = {
+  broken?: number[]
   race?: import('./course.ts').Race
   t: 'state'
   tick: number

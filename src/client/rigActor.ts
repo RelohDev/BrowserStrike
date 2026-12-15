@@ -1074,7 +1074,7 @@ export function operator(
         -0.085 * squat - (local ? 0.244 - 0.158 * skid - 0.095 * moving : 0),
       )
       const reach = p.climb ? Math.sin(Math.PI * climbPhase(p.climb)) : 0
-      held?.setEnabled(!p.climb)
+      held?.setEnabled(!p.climb && !p.ladder)
       hips.node.rotation.set(0, -twist + 0.123 * Math.sin(phase) * moving, 0)
       if (local && p.ground && !skid) {
         const pelvis = hips.node.position,
@@ -1131,6 +1131,10 @@ export function operator(
           target.lift += reach * (i ? (p.climb.carry ? 0.235 : 0.34) : 0.11)
           target.z += reach * (i ? 0.26 : 0.06)
         }
+        if (p.ladder) {
+          target.lift += 0.27 + sig * Math.sin((p.y * Math.PI) / 0.36) * 0.18
+          target.z += 0.28
+        }
         const stamp = soleShadows[i]
         if (stamp) {
           const offset = target.lift - target.floor
@@ -1186,6 +1190,11 @@ export function operator(
           l.upper.node.rotation.x -= reach * (sig < 0 ? 0.89 : 1.04)
           l.upper.node.rotation.z += sig * reach * 0.19
           l.lower.node.rotation.x += reach * 0.49
+        }
+        if (p.ladder) {
+          const swing = sig * Math.sin((p.y * Math.PI) / 0.36)
+          l.upper.node.rotation.set(2.15 + 0.45 * swing, 0, sig * 0.18)
+          l.lower.node.rotation.set(-0.72 - 0.33 * swing, 0, 0)
         }
         if (!civil && !runner && sig < 0)
           l.upper.node.rotation.y = sidearm(p.weapon) ? 0.46 : utility(p.weapon) ? 0.65 : 0

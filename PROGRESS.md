@@ -1,11 +1,18 @@
-# Browser Strike · karta odbioru 0.19.0
+# Browser Strike · karta odbioru 0.20.0
 
 Aktualizacja z 15 grudnia 2026 r. Wersja do zamkniętych prób firmowych. [Wymagania](BROWSER_STRIKE.md) · [Uruchomienie na Macu](README.md) · [Konfiguracja LAN](docs/lan.md) · [Raport testów](docs/testing.md) · [Pierwsza sesja](docs/playtest.md)
+
+## Zmiany w 0.20.0
+
+- [x] [Terminal Północny](README.md#terminal-północny) o wymiarach 312 × 255 m. Dwa zadaszone place przeładunkowe, dwa doki celne, wiadukt, antresole i cztery wieże. Dzień i noc.
+- [x] Obie misje, 6 na 6 i 12 na 12. Do 23 botów w grze solo, lobby na 24 miejsca, wyniki obu drużyn obok siebie.
+- [x] 16 ciągów schodów, 16 dwukierunkowych drabin i 32 rozbijane szyby. Protokół 14 przekazuje aktualny stan także po wznowieniu połączenia.
+- [x] [Testy](docs/testing.md) drabin, wszystkich 48 tras start–cel, zgodności szyb u 24 klientów i gry w Chromium. Do sprawdzenia na 24 fizycznych stanowiskach.
 
 ## Zmiany w 0.19.0
 
 - [x] [Okna i plakaty](docs/compare.html#panes19). Widok za oknami zmienia się przy przejściu wzdłuż ściany. Nocą widać krople i oświetlone piętra warsztatów. Nawiew i ruch oglądanej postaci poruszają arkuszami. Wysoka i Ultra korzystają z lokalnych materiałów. [Szczegóły](docs/art.md#okna-i-plakaty-w-0190).
-- [x] 138 testów logiki, 22 wybrane kadry GPU, sprawdzenie menu i gry w Chromium, GLB, 12 klientów WebSocket, powrót do pokoju, HTTPS i WSS przez Caddy. [Wyniki 0.19](docs/testing.md) oraz [pełny pomiar 0.18](docs/testing-v0.18.md).
+- [x] 138 testów logiki, 22 wybrane kadry GPU, sprawdzenie menu i gry w Chromium, GLB, 12 klientów WebSocket, powrót do pokoju, HTTPS i WSS przez Caddy. [Wyniki 0.19](docs/testing-v0.19.md) oraz [pełny pomiar 0.18](docs/testing-v0.18.md).
 - [x] [Gra z botami](http://127.0.0.1:4783/) działa na tym Macu w Dockerze. Wykorzystano [kopię tylko do odczytu](README.md#lokalna-kopia-przy-małej-ilości-miejsca-w-dockerze).
 
 ## Zmiany w 0.18.0

@@ -20,6 +20,8 @@ import { AudioBus } from './audio.ts'
 import { samplePose } from './samplePose.ts'
 import { Overlay, type Frame } from './hud.ts'
 import {
+  levelId,
+  roundTicks,
   gear,
   equipped,
   idle,
@@ -168,6 +170,10 @@ function on(id: string, fn: (v: HTMLInputElement) => void) {
     refresh()
   }
 }
+function mapPreview() {
+  if (rules.terminal) return rules.night ? '/terminal-night.jpg' : '/terminal.jpg'
+  return rules.night && !rules.custom ? '/materials/district-night.webp' : '/hall.webp'
+}
 function refresh() {
   audio.ventsOn = prefs.quality >= 2
   audio.mute = prefs.mute
@@ -194,7 +200,9 @@ function refresh() {
         ? rules.expanded
           ? 'Hala 02'
           : 'Hala 01'
-        : 'Drukarnia',
+        : rules.terminal
+          ? 'Terminal Północny'
+          : 'Drukarnia',
   )
   text(
     'modeTitle',
@@ -204,7 +212,7 @@ function refresh() {
       (rules.night && !rules.custom ? ' • Noc' : ''),
   )
   const thumbnail = el<HTMLImageElement>('thumbnail')
-  const preview = rules.night && !rules.custom ? '/materials/district-night.webp' : '/hall.webp'
+  const preview = mapPreview()
   if (thumbnail.getAttribute('src') !== preview) thumbnail.src = preview
   html('local', icon('lan') + (rules.course ? 'LAN • zmień tryb' : 'Graj w LAN') + icon('next'))
   html(
@@ -521,14 +529,19 @@ function panel(which: string) {
       )
     click('done', back)
   } else if (which === 'modes') {
-    const canImport = !rules.course && supports(server?.mapInfo, rules.mode, rules.size)
+    const sizes = rules.terminal ? [6, 12] : [2, 3, 6]
+    const canImport = !rules.terminal && !rules.course && supports(server?.mapInfo, rules.mode, rules.size)
     if (!canImport) rules.custom = false
     start(
       'Tryb rozgrywki',
       '<img src="' +
-        (rules.night && !rules.custom ? '/materials/district-night.webp' : '/hall.webp') +
+        mapPreview() +
         '" alt="' +
-        (rules.night && !rules.custom ? 'Zabudowa drukarni nocą' : 'Hala przemysłowa') +
+        (rules.terminal
+          ? 'Terminal Północny'
+          : rules.night && !rules.custom
+            ? 'Zabudowa drukarni nocą'
+            : 'Hala przemysłowa') +
         '">' +
         select(
           'mode',
@@ -545,7 +558,13 @@ function panel(which: string) {
                 ['Hala 01 • trening', 'Hala 02 • duża'],
                 rules.expanded ? 1 : 0,
               ) + '<p>Pojedynek do pięciu punktów. Po każdej rundzie automatycznie wracasz do gry.</p>'
-            : select('size', 'Drużyny', ['2 na 2', '3 na 3', '6 na 6'], [2, 3, 6].indexOf(rules.size)) +
+            : select('location', 'Mapa', ['Drukarnia', 'Terminal Północny'], rules.terminal ? 1 : 0) +
+              select(
+                'size',
+                'Drużyny',
+                sizes.map((n) => n + ' na ' + n),
+                sizes.indexOf(rules.size),
+              ) +
               (rules.mode === 'rescue'
                 ? select(
                     'rescueSide',
@@ -555,7 +574,13 @@ function panel(which: string) {
                   )
                 : '') +
               '<p>' +
-              esc(rules.custom && server?.map ? server.map : 'Drukarnia') +
+              esc(
+                rules.custom && server?.map
+                  ? server.map
+                  : rules.terminal
+                    ? 'Terminal Północny • 312 × 255 m'
+                    : 'Drukarnia',
+              ) +
               ' • ' +
               (rules.mode === 'rescue'
                 ? 'Doprowadź dwie osoby do wyjścia lub zatrzymaj ewakuację. ' +
@@ -564,12 +589,13 @@ function panel(which: string) {
                 : 'Aktywuj cel albo nie dopuść do końca odliczania.') +
               ' ' +
               esc(shortcut(prefs.bindings.use)) +
-              ' służy do interakcji. Boty uzupełnią składy.</p>') +
-        (!rules.course && server?.map
+              (rules.terminal ? ' uruchamia drabinę. Szyby pękają po trafieniu.' : ' służy do interakcji.') +
+              ' Boty uzupełnią składy.</p>') +
+        (!rules.terminal && !rules.course && server?.map
           ? canImport
             ? select(
                 'custom',
-                'Mapa',
+                'Mapa serwera',
                 [rules.mode === 'duel' ? 'Hala treningowa' : 'Drukarnia', esc(server.map)],
                 rules.custom ? 1 : 0,
               )
@@ -595,6 +621,7 @@ function panel(which: string) {
         rules.expanded = true
         rules.custom = false
       }
+      rules.terminal = false
       rules.size = rules.mode === 'duel' ? 1 : 3
       panel('modes')
     })
@@ -619,9 +646,16 @@ function panel(which: string) {
         rules.custom = +e.value === 1
         panel('modes')
       })
+    if (el('location'))
+      on('location', (e) => {
+        rules.terminal = +e.value === 1
+        rules.custom = false
+        rules.size = rules.terminal ? 12 : 6
+        panel('modes')
+      })
     if (el('size'))
       on('size', (e) => {
-        rules.size = [2, 3, 6][+e.value]
+        rules.size = sizes[+e.value]
         panel('modes')
       })
     click('done', back)
@@ -676,7 +710,7 @@ function panel(which: string) {
       allowed =
         p.hp > 0 &&
         !p.bot &&
-        (s.phase === 'ready' || (s.phase === 'live' && s.left > (hello!.rules.size === 2 ? 3000 : 3900))) &&
+        (s.phase === 'ready' || (s.phase === 'live' && s.left > roundTicks(hello!.rules) - 300)) &&
         view!.level.starts[p.side].some((v) => distance(v, p) < 5 && Math.abs(p.y - v.y) < 1.1)
     start(
       'Wyposażenie　' + p.money + ' kr',
@@ -783,21 +817,7 @@ async function startGame(online: boolean) {
     view.onTumble = (pos, strength, material) => audio.tumble(pos, strength, material)
     view.quality = prefs.quality
     view.resize()
-    if (!rules.custom && !online)
-      view.load(
-        rules.mode === 'duel'
-          ? rules.expanded
-            ? 'hala-02'
-            : 'hala-01'
-          : rules.size === 2
-            ? 'drukarnia-mala'
-            : rules.size === 3
-              ? 'drukarnia-srednia'
-              : 'drukarnia',
-        undefined,
-        undefined,
-        !!rules.night,
-      )
+    if (!rules.custom && !online) view.load(levelId(rules), undefined, undefined, !!rules.night)
     const receive = (data: Frame) => {
       if (worker !== net) return
       const previous = pkt?.s.phase,
@@ -810,7 +830,7 @@ async function startGame(online: boolean) {
       if (starting) {
         starting = false
         hideModal()
-        if (!document.pointerLockElement) {
+        if (!document.pointerLockElement && !(pkt.s.phase === 'waiting' && hello.rules.lobby)) {
           mouseFree = true
           show('PPM + ruch • obrót widoku. Kliknij środkowym przyciskiem, aby przejąć kursor.')
         }
@@ -973,6 +993,7 @@ function localShot(time: number) {
     p.bot ||
     p.loading ||
     p.climb ||
+    p.ladder ||
     !p.ammo[p.weapon] ||
     kitMode ||
     p.burst ||

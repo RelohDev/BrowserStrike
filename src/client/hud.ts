@@ -1,3 +1,4 @@
+import { ladderAt } from '../shared/ladder.ts'
 import { courseHUD } from './courseHUD.ts'
 import { climbAt, runningCue } from '../shared/climb.ts'
 import { Radar } from './radar.ts'
@@ -153,13 +154,19 @@ export class Overlay {
           (p.id === id ? ping + ' ms' : p.bot ? 'BOT' : (p.ping ?? 0) + ' ms') +
           '</td></tr>',
       )
+    const table = (group: string[]) =>
+      '<table><thead><tr><th>Gracz</th><th>Elim.</th><th>Asysty</th><th>Zgony</th><th>Status</th><th>Ping</th></tr></thead><tbody>' +
+      group.join('') +
+      '</tbody></table>'
+    el('board').classList.toggle('large', rows.length > 12)
     html(
       'board',
       '<h2>Wyniki　' +
         s.score.join(' — ') +
-        '</h2><table><thead><tr><th>Gracz</th><th>Elim.</th><th>Asysty</th><th>Zgony</th><th>Status</th><th>Ping</th></tr></thead><tbody>' +
-        rows.join('') +
-        '</tbody></table>',
+        '</h2>' +
+        (rows.length > 12
+          ? table(rows.slice(0, rows.length / 2)) + table(rows.slice(rows.length / 2))
+          : table(rows)),
     )
   }
   update(pkt: Frame, hello: Hello, view: View, time: number, focus: number, kitMode = false) {
@@ -301,6 +308,9 @@ export class Overlay {
         '</small>'
     else if (p.slideBuffer > 0) tip = key('back') + '  •  Anuluj ślizg po lądowaniu'
     else if (p.slide > 0) tip = key('back') + '  •  Zatrzymaj ślizg'
+    else if (p.ladder) tip = key('forward') + ' ↑　' + key('back') + ' ↓　' + key('jump') + ' • Odskocz'
+    else if (ladderAt(view.level, p))
+      tip = key('use') + (p.y < 0.1 ? ' • Wejdź po drabinie' : ' • Zejdź po drabinie')
     else if (p.climb) tip = key('back') + '  •  Przerwij wspinanie'
     else if (p.activity.startsWith('Podnieś')) tip = key('use') + '  •  ' + p.activity
     else if (p.activity)
@@ -336,7 +346,7 @@ export class Overlay {
         '</small>' +
         (w === 5 ? '∞' : me.ammo[w] + ' <span>/ ' + me.reserve[w] + '</span>'),
     )
-    el('cross').hidden = !live || !me.hp || !!me.zoom || kitMode
+    el('cross').hidden = !!me.ladder || !live || !me.hp || !!me.zoom || kitMode
     el('cross').style.setProperty('--gap', 5 + scatter(me) * innerHeight * 0.44 + 'px')
     el('hit').style.opacity = this.hit && time - this.hit < 115 ? '1' : '0'
     el('hurt').style.opacity = String(this.damage ? Math.max(0, 1 - (time - this.damage) / 430) : 0)
@@ -355,17 +365,24 @@ export class Overlay {
       this.score(s, id, pkt.ping)
     }
     let marks = ''
-    const mark = (v: Vec, name: string) => {
+    const occupied: { x: number; y: number; half: number }[] = []
+    const mark = (v: Vec, name: string, teammate = false) => {
       const screen = view.project(v)
       if (!screen || screen.x < 0 || screen.x > innerWidth || screen.y < 0 || screen.y > innerHeight) return
-      marks +=
-        '<span style="left:' +
-        Math.round(screen.x) +
-        'px;top:' +
-        Math.round(screen.y) +
-        'px">' +
-        esc(name) +
-        '</span>'
+      // Keep objective markers first. A group of distant allies can be
+      // narrower on screen than a single name. Avoid reading DOM geometry.
+      const x = Math.round(screen.x)
+      let y = Math.round(screen.y)
+      const half = 12 + 5 * name.length
+      if (view.level.id === 'terminal') {
+        const first = y
+        while (occupied.some((r) => Math.abs(x - r.x) < half + r.half && Math.abs(y - r.y) < 25)) {
+          y -= 26
+          if (teammate && (first - y > 52 || y < 14)) return
+        }
+        occupied.push({ x, y, half })
+      }
+      marks += '<span style="left:' + x + 'px;top:' + y + 'px">' + esc(name) + '</span>'
     }
     if (!duel && s.phase !== 'warmup') {
       if (rules.mode === 'mission') {
@@ -403,7 +420,7 @@ export class Overlay {
           unobstructed(view.level, eye(me), eye(q)) &&
           smokeLength(eye(me), eye(q), s.effects) <= 0.42
         )
-          mark({ ...q, y: q.y + 2.01 }, q.name)
+          mark({ ...q, y: q.y + 2.01 }, q.name, true)
     }
     html('marks', marks)
     this.measure(pkt, view, time, me, live)
@@ -469,7 +486,15 @@ export class Overlay {
         'Ruch ' +
           speed(me).toFixed(2) +
           ' m/s   ' +
-          (me.slide > 0 ? 'ślizg' : me.climb ? 'wspinanie' : me.ground ? 'grunt' : 'skok') +
+          (me.slide > 0
+            ? 'ślizg'
+            : me.ladder
+              ? 'drabina'
+              : me.climb
+                ? 'wspinanie'
+                : me.ground
+                  ? 'grunt'
+                  : 'skok') +
           '   Y ' +
           me.y.toFixed(2) +
           ' m',

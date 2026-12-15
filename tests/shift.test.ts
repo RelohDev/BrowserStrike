@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { levels, point } from '../src/shared/level.ts'
+import { halls, levels, point } from '../src/shared/level.ts'
 import { probes } from '../src/shared/probes.ts'
 import { bake } from '../tools/lightBake.ts'
 import { roofRain, throughRoof } from '../src/client/roof.ts'
 
 test('Nocne oświetlenie pięciu map ma własny zestaw danych, zgodny z kształtem hali', () => {
-  for (const level of Object.values(levels)) {
+  for (const level of Object.values(halls)) {
     const { w, h, d, path } = probes(level, true)
     assert.notEqual(path, probes(level).path)
     const raw = gunzipSync(readFileSync('public' + path))

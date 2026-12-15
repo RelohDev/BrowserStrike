@@ -1,31 +1,45 @@
-# Browser Strike 0.19.0 · okna i plakaty
+# Browser Strike 0.20.0 · Terminal Północny
 
-**15 grudnia 2026 r.** · [Porównanie obrazu](compare.html) · [Opis materiałów i oświetlenia](art.md) · [Odbiór 0.18.0](testing-v0.18.md) · [Odbiór 0.17.0](testing-v0.17.md) · [Odbiór 0.16.0](testing-v0.16.md) · [Odbiór 0.15.0](testing-v0.15.md) · [Odbiór 0.14.0](testing-v0.14.md) · [Odbiór 0.13.0](testing-v0.13.md) · [Odbiór 0.12.0](testing-v0.12.md) · [Odbiór 0.11.0](testing-v0.11.md) · [Odbiór 0.10.0](testing-v0.10.md) · [Odbiór 0.9.0](testing-v0.9.md) · [Odbiór 0.8.0](testing-v0.8.md) · [Odbiór 0.7.0](testing-v0.7.md) · [Odbiór 0.6.0](testing-v0.6.md) · [Odbiór 0.5.0](testing-v0.5.md) · [Testy 0.1.0](testing-v0.1.md)
+**15 grudnia 2026 r.** · [Mapa i nawigacja](layout.md) · [Testy 0.19.0](testing-v0.19.md) · [Instalacja](../INSTALL.md)
 
-## Odbiór lokalnej wersji 0.19.0
+## Co sprawdziliśmy
 
-- **Gra na tym Macu**. [Menu](screens/home-19.jpg) na [porcie 4783](http://127.0.0.1:4783/) pochodzi z [lokalnej kopii tylko do odczytu](../README.md#lokalna-kopia-przy-małej-ilości-miejsca-w-dockerze). Docker potwierdził stan `healthy` i wersję 0.19.0. W izolowanej sieci Caddy przeszły próby HTTPS, logowania, sesji oraz gry przez WSS. Adres na tym komputerze jest dostępny wyłącznie lokalnie.
-- **Kompilacja i 138 testów**. TypeScript, Vite i zestaw z 18 symulowanymi meczami zakończone bez błędów. Próby [arkuszy](../tests/broadside.test.ts) oraz [przewodów](../tests/weather.test.ts) sprawdzają ruch przy różnych FPS, spoczynek, mocowanie, przeszkody oraz pauzę.
-- **Rozgrywka w Chromium z GPU**. Bot zdobył punkt i w kolejnej próbie gracz uzyskał punkt. Przeszły wejście na skrzynię i zejście, ślizg i powrót do biegu, pauza, zakupy, nocny mecz 6 na 6, wybór i start po obu stronach ewakuacji, trening i dwa oddzielne połączenia w lobby. Podczas testu dostęp do zewnętrznych usług HTTP był zablokowany. [Kadr z nocnego meczu](screens/play-19.jpg).
-- **Sieć i układy**. 12 z 12 klientów WebSocket otrzymało pełny stan. Zgodny wynik pojedynku 3 do 0, powrót po połączeniu, przejęcie bota i zmiana gospodarza. Przeszły walidacja pięciu układów i przykładowego pokoju, [import GLB](../tests/map.ts), pojedynek, lobby 2 na 2 i odrzucenie niewłaściwej wersji modelu. Protokół 13 pozostaje bez zmian.
+Kompilacja produkcyjna i sprawdzenie typów zakończyły się powodzeniem. Wszystkie 144 testy logiki przeszły z włączonymi dłuższymi symulacjami.
 
-## Kontrola obrazu
+- **Skala**. Obrys 312 × 255 m daje 79 560 m². Obrys Drukarni 78 × 68 m daje 5 304 m². Stosunek 15 do 1 dotyczy rzutu poziomego bez doliczania pięter i odejmowania przeszkód.
+- **Ruch**. Wszystkie 16 drabin pozwala wejść i zejść. Test przechodzi ruch krok po kroku, sprawdza wolne miejsce dla kapsuły, zmianę kierunku, odskok i zgodność po odtworzeniu pakietu. Schody sprawdzono w biegu, chodzie i kucaniu w obu kierunkach. Na Terminalu jest 480 stopni.
+- **Szkło**. Trafienie usuwa konkretną szybę z geometrii widocznej w grze i z kolizji. W oddzielnym meczu pozostaje nienaruszona. W nowej rundzie wraca. Ten sam panel zniknął u wszystkich 24 klientów testowych i wrócił po rozgrzewce. Stare mapy zachowują poprzednie zachowanie szkła.
+- **Sieć**. W izolowanym pokoju 24 klientów WebSocket zajęło wszystkie miejsca, otrzymało potwierdzenie wejść i pełny stan. Serwer odrzucił 25. klienta i pozwolił odzyskać rezerwację po rozłączeniu. Osobno przeszły próby 12 klientów, trzech rund pojedynku, lobby, migracji gospodarza i przejęcia bota.
+- **Instalacja lokalna**. Uruchomiono wersję 0.20.0 przez [lokalną kopię z bibliotekami obrazu](../README.md#lokalna-kopia-przy-małej-ilości-miejsca-w-dockerze). Osobna próba przez Caddy objęła HTTPS, logowanie i sesję WSS. Sprawdzono też odczyt przykładowej mapy GLB.
 
-[Porównaj okna i plakaty](compare.html#panes19). Z zestawu 96 ujęć wybrano 22 kadry obejmujące wszystkie pięć map i cztery profile graficzne. Wśród nich było 10 nowych ujęć dziennych i nocnych. W czterech próbach [test okien](../tests/yardMotion.ts) zmienia pojedyncze parametry przy zatrzymanym zegarze. Na dziennym ujęciu Hali 02 zmiana ugięcia przewodów dała 5440 pikseli różnicy przekraczającej 12 jednostek sumarycznej zmiany RGB. Przesunięcie czasu opadu o 0,41 s zmieniło 11 601 pikseli powyżej progu 9 nocą, a w dzień zero. W obu ujęciach dwa jednakowe renderowania nie wykazały różnic. U góry plakaty pozostały nieruchome, w dolnej części odchyliły się o ponad 20 cm w odpowiedzi na ruch obok mocowania.
+## Czas dojścia
 
-```sh
-BS_VIEWS=yard-sun,night-yard-sun,yard-sky,night-yard-sky,yard-bay,night-yard-bay,yard-west,night-yard-west,yard-paper,night-yard-paper,classic,hall,smoke-low,smoke-medium,smoke-ultra,night-press-sign,mill,night-worker,desk,night-desk,catch,night-catch npm run test:visual
-```
+[Próba ruchu](../tests/levels.test.ts) prowadzi kapsułę z każdego startu do środka każdego celu po trasie wyznaczonej przez Recast. Pomiar w sekundach, przy nienaruszonych szybach, bez walki i czasu przygotowań.
+
+| Drużyna | Cel A, od najkrótszego do najdłuższego czasu | Cel B |
+| --- | ---: | ---: |
+| T | 21,02–35,40 | 21,02–35,20 |
+| CT | 21,02–35,38 | 21,00–35,28 |
+
+Ukończono 48 z 48 dojść oraz 40 z 40 losowych tras na poziomie placu. Trasy z obu stron mają podobną długość. Ocena balansu wymaga meczów z ludźmi.
+
+W czterech dodatkowych symulacjach pierwszej rundy z samymi botami i ziarnem 42 pierwsza postać docierała na odległość 5 m od strefy po 20,1–21,9 s. Obie rundy Punktów A/B zakończyły się aktywacją celu. Obie rundy Ewakuacji zakończyły się eliminacją. To pojedyncze obserwacje dla obu wielkości drużyn.
+
+## Próby w przeglądarce
+
+[Wybór mapy](screens/terminal-menu-20.jpg) · [Lobby](screens/terminal-lobby-20.jpg) · [Widok z wieży](screens/terminal-port-20.jpg) · [Strona startowa drużyny](screens/terminal-game-20.jpg) · [Tabela wyników](screens/terminal-table-20.jpg)
+
+W Chromium sprawdzono dzień i noc oraz liczbę widocznych szyb przed rozbiciem, po usunięciu jednego panelu i po przywróceniu wszystkich 32. Osobno sprawdzono prawdziwe sterowanie z klawiatury, w tym wejście na piętro i zejście tą samą drabiną.
+
+W grze solo przetestowano Ewakuację nocą w składach 6 na 6 oraz Punkty A/B za dnia w składach 12 na 12. W drugim meczu po zejściu z drabiny gracz rozbił szybę, przeszedł przez otwór i doszedł do następnej drabiny. Test sprawdził też czytelność podpisów członków drużyny w grupie. W dotychczasowych mapach ponownie sprawdzono pojedynek, wspinanie, ślizg, zakupy, obie strony Ewakuacji oraz połączenie dwóch profili Chromium.
 
 ## Wydajność
 
-W krótkiej próbie funkcjonalnej 0.19.0 na Apple M1, w Chromium z obszarem strony 1024 × 640, licznik nocnego meczu 6 na 6 pokazał 60 FPS, 1% low 57 FPS, p95 17,5 ms i p99 17,6 ms. Pomiar obejmuje fragment gry, w którym postać była nieruchoma. Nie powtarzano 90-sekundowych prób tej wersji w 1440p ani pełnego pomiaru meczu.
-
-[Raport 0.18.0](testing-v0.18.md) zawiera ostatni pełny test wydajności sprzed zmiany szyb i plakatów. Dla tej wcześniejszej wersji w scenie kontrolnej Wysoka 1080p nocą osiągnęła 60,0 FPS, Ultra 1440p za dnia 34,0 FPS, a nocą 34,7 FPS. W oddzielnym meczu nocnym z 11 botami Ultra osiągnęło 38,8 FPS.
+W około 40-sekundowej próbie 12 na 12 z 23 botami na Apple M1, w Chromium z akceleracją Metal, przy obszarze strony 1366 × 768 i profilu Ultra licznik pokazał średnio **60 FPS**, 1% low **41 FPS**, p95 **18,3 ms** i p99 **18,6 ms**. Odnotowano jeden spadek z czasem klatki około 49 ms. Po przejściu przez szybę gracz przez 30 s obserwował plac z jednego miejsca. To wynik z początku rundy na jednym urządzeniu. Płynność na innych stanowiskach i podczas pełnego meczu wymaga osobnego pomiaru.
 
 ## Jak odtworzyć próby
 
-Do testów programistycznych użyj Node 26, `npm ci`, `npm run build` i jednorazowo `npx playwright install chromium`. Testy lokalnej instancji wykonuj bez równoczesnej sesji graczy. Przed pomiarami pozostaw przeglądarkę na pierwszym planie, wyłącz inne zadania GPU i zanotuj renderer. Polecenia powtarzające testy z portem 4783 zakładają działające [lokalne Compose](../README.md#na-tym-macu-przez-docker-compose).
+Do testów programistycznych użyj Node 26, `npm ci`, `npm run build` i jednorazowo `npx playwright install chromium`. Testy lokalnej instancji wykonuj bez równoczesnej sesji graczy. Przed pomiarami pozostaw przeglądarkę na pierwszym planie, wyłącz inne zadania GPU i zanotuj renderer. Polecenia powtarzające testy z portem 4783 zakładają działające [lokalne Compose](../README.md#na-jednym-komputerze-przez-docker-compose).
 
 | Polecenie | Zakres |
 | --- | --- |
@@ -34,6 +48,7 @@ Do testów programistycznych użyj Node 26, `npm ci`, `npm run build` i jednoraz
 | `npm run audit:mission -- 6` | 36 meczów misji z nieruchomym klientem i bez niego. |
 | `npm run bake:light` | Przeliczenie danych pięciu scen po zmianach geometrii. Pliki wydania są w repozytorium. |
 | `npm run validate` i `npm run test:map` | Siatki poziomów, paczka pokoju, klient GLB i uszkodzona kopia |
+| `npm run test:terminal` | 24 połączenia, rozbicie szyby, lobby, oba tryby, wejście po drabinie i przejście przez otwór w Chromium. Wariant `BS_EXTENDED=1 npm run test:terminal` wydłuża pomiar o około 30 sekund. |
 | `npm run test:net`, `npm run test:duel`, `npm run test:lobby` | Lokalne serwery tymczasowe, 12 gniazd, trzy rundy i przejęcie miejsca |
 | `npm run test:pair` | Dwa profile Chromium i trzy rundy na syntetycznej mapie na osobnym porcie |
 | `npm run test:handoff` | Zatrzymanie, przywołanie, przekazanie opieki, a następnie ewakuacja pracownika w osobnym pokoju 2 na 2 w Chromium |
@@ -56,11 +71,11 @@ Skrypty zapisują lokalne pomiary i zrzuty do katalogu `test-results`. Podczas i
 
 [Serwer](../src/server/index.ts) przyjmuje wejścia. [Symulacja](../src/server/match.ts) co 1/60 s rozstrzyga ruch, trafienia, zakupy i cele. Stan wysyła co drugi krok. [Worker](../src/client/net.worker.ts) koduje wejścia, ponownie przelicza niepotwierdzone kroki lokalnego ruchu i interpoluje innych graczy z opóźnieniem około trzech kroków. Serwer odtwarza pozycje maksymalnie sześć kroków wstecz. Kliknięcie może wywołać lokalną animację i efekt dźwiękowy. Znacznik trafienia oraz zmiana zdrowia wymagają decyzji serwera.
 
-[Kontroler kapsuły](../src/shared/motion.ts) rozwiązuje kontakt z bryłami poziomu. Postacie nie wypychają się wzajemnie. Trzy strefy trafienia są wspólne dla wszystkich wariantów. [Boty](../src/server/bot.ts) korzystają z Recast w większej hali, Drukarni i na importowanych mapach. Hala 01 zachowuje graf tras. [Babylon.js](../src/client/render.ts) renderuje przez WebGL 2. Kontrolowana grupa LAN jest założeniem projektu. Klient dostaje pozycje graczy, a serwer ma ostatnie słowo w sprawie wyniku. Nie przeprowadzano audytu odporności na zmodyfikowanych klientów publicznych.
+[Kontroler kapsuły](../src/shared/motion.ts) rozwiązuje kontakt z bryłami poziomu. Postacie nie wypychają się wzajemnie. Trzy strefy trafienia są wspólne dla wszystkich wariantów. [Boty](../src/server/bot.ts) korzystają z Recast w większej hali, Drukarni, na Terminalu i na importowanych mapach. Hala 01 zachowuje graf tras. [Babylon.js](../src/client/render.ts) renderuje przez WebGL 2. Kontrolowana grupa LAN jest założeniem projektu. Klient dostaje pozycje graczy, a serwer ma ostatnie słowo w sprawie wyniku. Nie przeprowadzano audytu odporności na zmodyfikowanych klientów publicznych.
 
 ## Testy niewykonane
 
-- Dwa fizyczne komputery, 12 fizycznych klientów, firmowy LAN, rzeczywiste opóźnienia oraz ustawienia zapór, DNS i zaufania do certyfikatu. Nie wykonano migracji na osobny serwer Ubuntu.
+- Dwa fizyczne komputery, 24 fizycznych klientów, firmowy LAN, rzeczywiste opóźnienia oraz ustawienia zapór, DNS i zaufania do certyfikatu. Nie wykonano migracji na osobny serwer Ubuntu.
 - Weryfikacja minimum 30 FPS na słabszym komputerze biurowym oraz pół godziny rzeczywistej rozgrywki w przeglądarce na takim sprzęcie. Brak pomiaru na monitorze powyżej 60 Hz. Nie odłączano fizycznego łącza internetowego.
 - Chrome i Edge w oknie, prawdziwa blokada kursora i klawiatury, pełny ekran, powrót z innej aplikacji i test słuchawkowy. W Chromium bez okna blokada kursora była niedostępna i testy korzystały z obsługi zastępczej.
 - Ocena komfortu, satysfakcji z gry i równowagi stron przez ludzi. [Scenariusz odbioru](playtest.md) zawiera kartę zgłoszeń.

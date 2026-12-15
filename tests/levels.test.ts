@@ -25,7 +25,7 @@ function travel(level: Level, motion: Motion, start: Vec, goal: Vec) {
     path = nav.path(start, goal),
     p = body(start, 0)
   assert.ok(path.length, level.id + ' brak trasy ' + JSON.stringify({ start, goal }))
-  for (let tick = 0; tick < 1500; tick++) {
+  for (let tick = 0; tick < (level.id === 'terminal' ? 3600 : 1500); tick++) {
     if (distance(p, goal) < 0.32 && Math.abs(p.y - goal.y) < 0.22) return tick / 60
     const wp = nav.nextPoint(p, path)
     const yaw = Math.atan2(wp.x - p.x, wp.z - p.z)
@@ -33,6 +33,28 @@ function travel(level: Level, motion: Motion, start: Vec, goal: Vec) {
   }
   assert.fail('Trasa zatrzymana ' + JSON.stringify({ start, p, goal, path }))
 }
+test('Terminal • z każdego z 24 startów da się dobiec do obu celów', () => {
+  const level = levels.terminal,
+    motion = new Motion(level)
+  try {
+    for (const [side, spawns] of level.starts.entries()) {
+      for (const [site, goal] of level.sites.entries()) {
+        const seconds = spawns.map((start) => travel(level, motion, start, goal))
+        console.log(
+          'Terminal',
+          side ? 'CT' : 'T',
+          site ? 'B' : 'A',
+          Math.min(...seconds).toFixed(2),
+          Math.max(...seconds).toFixed(2),
+          's',
+        )
+        assert.ok(Math.max(...seconds) < 45)
+      }
+    }
+  } finally {
+    motion.free()
+  }
+})
 test('Cztery klatki schodowe, most na piętrze i odseparowany parter', () => {
   for (const id of ['drukarnia', 'drukarnia-srednia']) {
     const l = levels[id],

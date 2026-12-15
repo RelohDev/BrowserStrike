@@ -1,5 +1,5 @@
 import { bake, navQuery } from './navMesh.ts'
-import { type Level, type Vec, point, distance, unobstructed } from '../shared/level.ts'
+import { levels, type Level, type Vec, point, distance, unobstructed } from '../shared/level.ts'
 
 // Bake a graph from static collision data, leaving clearance for a moving capsule.
 export class Navigation {
@@ -10,9 +10,18 @@ export class Navigation {
   grid = new Map<number, number>()
   constructor(level: Level, data?: Uint8Array) {
     this.level = level
-    if (level.id !== 'hala-01') this.mesh = navQuery(data ?? bake(level))
-    for (let x = 1 - level.w / 2; x < level.w / 2; x++)
-      for (let z = 1 - level.d / 2; z < level.d / 2; z++) {
+    if (level.id === 'terminal' && level !== levels.terminal) {
+      // Share the route mesh. Bot sight and sound use this match's own glazing.
+      const base = navigation(levels.terminal)
+      this.mesh = base.mesh
+      this.grid = base.grid
+      this.nodes = base.nodes
+      return
+    }
+    if (level.id !== 'hala-01') this.mesh = navQuery(data ?? bake(level), level.id === 'terminal')
+    const stride = level.id === 'terminal' ? 3 : 1
+    for (let x = 1 - level.w / 2; x < level.w / 2; x += stride)
+      for (let z = 1 - level.d / 2; z < level.d / 2; z += stride) {
         if (
           !level.blocks.some(
             (b) =>
@@ -101,8 +110,9 @@ export class Navigation {
     return path[0]
   }
 }
-const cached = new Map<Level, Navigation>()
-export function navigation(level: Level, data?: Uint8Array) {
+const cached = new WeakMap<Level, Navigation>()
+export function navigation(level: Level, data?: Uint8Array): Navigation {
+  // The permanent routes leave space around every pane, even before it breaks.
   if (!cached.has(level)) cached.set(level, new Navigation(level, data))
   return cached.get(level)!
 }

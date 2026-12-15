@@ -1,17 +1,19 @@
-# Browser Strike · 0.19.0
+# Browser Strike · 0.20.0
 
-Autorska gra FPS 3D do prywatnych meczów. Pojedynek z botem uruchomisz na jednym komputerze. W Drukarni możesz grać sam z jedenastoma botami lub zaprosić inne osoby z biura. Gracz potrzebuje desktopowego Chrome lub Edge z WebGL 2, klawiatury i myszy. Grafika, muzyka, dźwięki i fonty są lokalne. Projekt nie używa telemetrii ani usług zewnętrznych w czasie gry.
+Autorska gra FPS 3D do prywatnych meczów. Pojedynek z botem uruchomisz na jednym komputerze. Na Terminalu Północnym zagrają maksymalnie 24 osoby. Gdy uruchomisz mecz w pojedynkę, pozostałe miejsca zajmą boty. Gracz potrzebuje desktopowego Chrome lub Edge z WebGL 2, klawiatury i myszy. Grafika, muzyka, dźwięki i fonty są lokalne. Projekt nie używa telemetrii ani usług zewnętrznych w czasie gry.
 
-[**Pobierz wydanie 0.19.0**](https://github.com/RelohDev/BrowserStrike/releases/tag/v0.19.0) · [**Instalacja na Ubuntu Server**](INSTALL.md) · [Sterowanie](#sterowanie) · [Raport testów](docs/testing.md)
+[**Pobierz wydanie 0.20.0**](https://github.com/RelohDev/BrowserStrike/releases/tag/v0.20.0) · [**Instalacja na Ubuntu Server**](INSTALL.md) · [Sterowanie](#sterowanie) · [Raport testów](docs/testing.md)
 
-![Nocna zmiana w Drukarni, widok z silnika gry](docs/screens/night-yard-bay-19.jpg)
+![Terminal Północny widziany znad strefy A](public/terminal.jpg)
+
+**Nowa mapa**　W menu kliknij kafelek mapy, wybierz **Punkty A/B** lub **Ewakuację** i ustaw **Terminal Północny**. Domyślnie zagrasz 12 na 12. Możesz też wybrać 6 na 6. Zatwierdź przyciskiem **Wybierz** i kliknij **Graj z botami** albo **Graj w LAN**.
 
 ## Szybki start na jednym komputerze
 
-Wymagany jest Docker z wtyczką Compose. Pobierz [kod wydania ZIP](https://github.com/RelohDev/BrowserStrike/archive/refs/tags/v0.19.0.zip) i rozpakuj go albo sklonuj repozytorium poleceniami poniżej. Jeśli masz już katalog z kodem, wykonaj w nim tylko ostatnie polecenie.
+Wymagany jest Docker z wtyczką Compose. Pobierz [kod wydania ZIP](https://github.com/RelohDev/BrowserStrike/archive/refs/tags/v0.20.0.zip) i rozpakuj go albo sklonuj repozytorium poleceniami poniżej. Jeśli masz już katalog z kodem, wykonaj w nim tylko ostatnie polecenie.
 
 ```bash
-git clone --branch v0.19.0 --depth 1 https://github.com/RelohDev/BrowserStrike.git
+git clone --branch v0.20.0 --depth 1 https://github.com/RelohDev/BrowserStrike.git
 cd BrowserStrike
 docker compose -f compose.local.yaml up -d --build --wait
 ```
@@ -20,11 +22,21 @@ Otwórz [http://127.0.0.1:4783](http://127.0.0.1:4783/) i kliknij **Graj z botem
 
 ## Serwer dla graczy w LAN
 
-[Paczka serwerowa](https://github.com/RelohDev/BrowserStrike/releases/download/v0.19.0/BrowserStrike-v0.19.0-server.tar.gz) zawiera pliki do budowy obrazu oraz [instrukcję instalacji](INSTALL.md). Wariant `compose.yaml` wymaga prywatnego adresu IP, lokalnego DNS, hasła i certyfikatu Caddy. Serwer obsługuje grę przez HTTPS i WSS. Repozytorium nie udostępnia publicznego serwera rozgrywki.
+[Paczka serwerowa](https://github.com/RelohDev/BrowserStrike/releases/download/v0.20.0/BrowserStrike-v0.20.0-server.tar.gz) zawiera pliki do budowy obrazu oraz [instrukcję instalacji](INSTALL.md). Wariant `compose.yaml` wymaga prywatnego adresu IP, lokalnego DNS, hasła i certyfikatu Caddy. Serwer obsługuje grę przez HTTPS i WSS. Repozytorium nie udostępnia publicznego serwera rozgrywki.
 
 Interaktywną galerię porównawczą otwórz z pliku `docs/compare.html` w pobranym repozytorium.
 
 [Pierwsza sesja firmowa](docs/playtest.md) · [Prywatny LAN](docs/lan.md) · [Pomiary](docs/testing.md) · [Porównaj wersje](docs/compare.html) · [Zrzuty z gry](docs/art.md#drukarnia-w-silniku-gry)
+
+## Terminal Północny
+
+Plac ma 312 × 255 m. To 79 560 m², dokładnie 15 razy tyle, ile zajmuje obrys pełnej Drukarni. Pod wiaduktem znajdują się strefy A i B, na zachodzie zadaszony przeładunek, a na wschodzie doki celne. Nad placem biegną pomosty na wysokości 4,32 m. Cztery wieże mają tarasy na wysokości 8,64 m.
+
+- Na wyższe poziomy prowadzi 16 ciągów schodów i 16 drabin. Żółte kreski na radarze wskazują drabiny. Podejdź do podstawy albo do górnej krawędzi i naciśnij **E**. Postać samodzielnie pokona drabinę. **W** i **S** zmieniają kierunek, **Spacja** pozwala odskoczyć.
+- Każda z 32 szyb pęka po trafieniu. Można wtedy przejść przez powstały otwór. Szyby wracają w następnej rundzie. W Drukarni pozostało szkło laminowane.
+- Runda na Terminalu trwa do 150 s w Punktach A/B i do 180 s w Ewakuacji. W [lobby](docs/screens/terminal-lobby-20.jpg) widać oba składy. Przytrzymaj **Tab**, żeby zobaczyć [wyniki obu drużyn](docs/screens/terminal-table-20.jpg).
+
+[Start z botami](docs/screens/terminal-game-20.jpg) · [Widok z wieży](docs/screens/terminal-port-20.jpg) · [Nocna zmiana](public/terminal-night.jpg) · [Testy i czasy dojścia](docs/testing.md)
 
 ## Okna i plakaty w halach
 
@@ -102,7 +114,7 @@ Zegarek na lewym rękawie pokazuje czas i zdrowie. Podejdź do prasy, obróć si
 
 ## Wybór grafiki
 
-Dla największej szczegółowości wybierz **Ustawienia → Jakość obrazu → Ultra**. Świeży profil używa Ultra. Gra zachowuje wybór zapisany przez wcześniejszą wersję. Jeżeli po aktualizacji masz otwartą starą kartę, odśwież ją przed wejściem do pokoju. Klient i serwer korzystają teraz z protokołu 13.
+Dla największej szczegółowości wybierz **Ustawienia → Jakość obrazu → Ultra**. Świeży profil używa Ultra. Gra zachowuje wybór zapisany przez wcześniejszą wersję. Jeżeli po aktualizacji masz otwartą starą kartę, odśwież ją przed wejściem do pokoju. Klient i serwer korzystają teraz z protokołu 14.
 
 | Profil | Maksymalna rozdzielczość | Co widać |
 | --- | --- | --- |
@@ -163,6 +175,7 @@ Przy konflikcie portu zatrzymaj poprzednią instancję lub wybierz inny port i u
 | WASD, mysz | Ruch i obrót widoku |
 | Shift, Ctrl lub C, Spacja | Cichy chód, kucanie i skok |
 | V w biegu, S | Ślizg po rozbiegu, przerwanie ślizgu lub wspinania |
+| E przy drabinie, W / S, Spacja | Wejście lub zejście, zmiana kierunku, odskok |
 | W + Spacja przy skrzyni lub przytrzymane z rozbiegu, S | Wspinanie, chwyt w locie i przerwanie wspinania |
 | LPM, PPM | Strzał oraz dwa przybliżenia i powrót w modelu Raster L5 |
 | R, Q, kółko | Przeładowanie, poprzedni przedmiot, kolejny dostępny przedmiot |
@@ -180,10 +193,10 @@ W **Sterowaniu** zmienisz klawisze, w **Ustawieniach** czułość myszy i lunety
 ## Mecz
 
 - **Pojedynek** trwa do pięciu punktów. Po trzech sekundach startu każdy ma jedno życie i 60 sekund. W LAN gra czeka na drugą osobę.
-- **Drukarnia** obsługuje 2 na 2, 3 na 3 i 6 na 6. Wspólne lobby pokazuje składy przed startem i umożliwia przejście na miejsce bota. Gracze trafiają do strony z mniejszą liczbą ludzi. Gospodarz uruchamia rozgrzewkę na 15 sekund, może skrócić ją Enterem, zrestartować mecz przez Esc albo wybrać rewanż. Przy wyjściu gospodarza funkcję przejmuje inna osoba. Dołączający podczas rundy przejmują miejsce od kolejnej rundy.
+- **Drukarnia** obsługuje 2 na 2, 3 na 3 i 6 na 6. **Terminal Północny** obsługuje 6 na 6 i 12 na 12. Wspólne lobby pokazuje składy przed startem i umożliwia przejście na miejsce bota. Gracze trafiają do strony z mniejszą liczbą ludzi. Gospodarz uruchamia rozgrzewkę na 15 sekund, może skrócić ją Enterem, zrestartować mecz przez Esc albo wybrać rewanż. Przy wyjściu gospodarza funkcję przejmuje inna osoba. Dołączający podczas rundy przejmują miejsce od kolejnej rundy.
 - Niebiescy to T, pomarańczowi to CT. Jedno życie na rundę. Cztery wygrane kończą mecz, po sześciu rundach możliwy jest remis. Po trzeciej rundzie zespoły zamieniają strony wraz z punktami. Radar pokazuje drużynę, wyższy lub niższy poziom oraz cele. Złota obwódka oznacza nosiciela modułu.
 - Kupuj w strefie startowej przez 10 sekund przygotowań i 5 sekund po starcie. Zaczynasz z 2200 kr. Saldo ma limit 6000 kr. Wygrana daje 2200, pozostałe wyniki 1400, eliminacja 250 i asysta 100. Inny gracz z co najmniej 25 punktami obrażeń zadanymi w ostatnich 10 sekundach przed eliminacją dostaje asystę. Aktywacja, rozbrojenie i odprowadzenie każdej osoby dają po 300. Ocalali zachowują wyposażenie. Zmiana stron resetuje wyposażenie i środki.
-- **Punkty A/B** trwają 70 sekund, w 2 na 2 jest 55 sekund i na Drukarni Małej jeden cel A. Losowy gracz T otrzymuje moduł. Podejdź do upuszczonego modułu jako T, aby go przejąć. Aktywacja w strefie wymaga 3 sekund trzymania E. CT ma wtedy 25 sekund na rozbrojenie przez przytrzymanie E przy module przez 5 sekund. Po aktywacji eliminacja wszystkich T nie przerywa odliczania. Przed aktywacją czas działa na rzecz CT.
+- **Punkty A/B** dają na aktywację 150 sekund na Terminalu i 70 sekund w Drukarni. W Drukarni Małej jest jeden cel A i 55 sekund. Losowy gracz T otrzymuje moduł. Podejdź do upuszczonego modułu jako T, aby go przejąć. Aktywacja w strefie wymaga 3 sekund trzymania E. CT ma wtedy 25 sekund na rozbrojenie przez przytrzymanie E przy module przez 5 sekund. Po aktywacji eliminacja wszystkich T nie przerywa odliczania. Przed aktywacją czas działa na rzecz CT.
 - **Ewakuacja** wymaga od CT podejścia do dwóch osób i przytrzymania E przez pół sekundy przy każdej. Doprowadź obie do znacznika **WYJŚCIE**. Utrata opiekuna przerywa eskortę. Czas działa na rzecz T.
 - **Pancerz** daje 100 pkt ochrony środkowej strefy. **Hełm** łagodzi jedno trafienie górnej strefy. **Fala**, **Dym** i **Błysk** to jednorazowe efekty. Dym zasłania graczy według tego samego kryterium przy każdej jakości obrazu.
 

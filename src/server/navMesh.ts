@@ -29,11 +29,11 @@ export function bake(level: Level) {
       triangles.push(base + a, base + i, base + j, base + a, base + j, base + c)
   }
   const result = generateSoloNavMesh(vertices, triangles, {
-    cs: 0.1,
+    cs: level.id === 'terminal' ? 0.2 : 0.1,
     ch: 0.05,
     walkableHeight: 37,
     walkableClimb: 4,
-    walkableRadius: 5,
+    walkableRadius: level.id === 'terminal' ? 3 : 5,
     walkableSlopeAngle: 44,
     minRegionArea: 16,
     maxSimplificationError: 0.55,
@@ -43,9 +43,9 @@ export function bake(level: Level) {
   result.navMesh.destroy()
   return data
 }
-export function navQuery(data: Uint8Array) {
+export function navQuery(data: Uint8Array, large = false) {
   const { navMesh } = importNavMesh(data)
-  const query = new NavMeshQuery(navMesh)
+  const query = new NavMeshQuery(navMesh, { maxNodes: large ? 16384 : 2048 })
   return {
     route(start: Vec, goal: Vec) {
       const result = query.computePath(start, goal, { halfExtents: { x: 0.85, y: 1.05, z: 0.85 } })

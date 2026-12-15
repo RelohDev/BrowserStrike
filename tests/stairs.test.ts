@@ -1,7 +1,7 @@
 import { markerHeight, stepRise, stepRun, stepLights, stepUniforms } from '../src/client/stepLights.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { levels, point, floorHeight, surface, distance, type Level } from '../src/shared/level.ts'
+import { halls, levels, point, floorHeight, surface, distance, type Level } from '../src/shared/level.ts'
 import { Motion, initPhysics } from '../src/shared/motion.ts'
 import { body, idle, keys, HZ, speed, standard } from '../src/shared/rules.ts'
 import { slideBoot } from '../src/client/legs.ts'
@@ -41,7 +41,7 @@ function eachFlight(
       m.free()
     }
   }
-  assert.equal(count, 12)
+  assert.equal(count, 28)
 }
 
 test('Wspólne krawędzie stopni zachowują pełną wysokość podparcia po obu stronach styku', () => {
@@ -60,7 +60,7 @@ test('Wspólne krawędzie stopni zachowują pełną wysokość podparcia po obu 
       }
     }
   })
-  assert.equal(checked, 468)
+  assert.equal(checked, 1860)
 })
 
 test('Dojścia do schodów pozostają wolne, a importowane stopnie zachowują własne bryły', () => {
@@ -89,7 +89,7 @@ test('Bieg, chód i kucanie w obu kierunkach bez szarpania i pozornych lądowań
         const p = body(point(x, z + dir * (uphill ? -1 : len + 0.55), 0.012 + (uphill ? 0 : y)), 0)
         const control = { ...idle(direction === 1 ? 0 : Math.PI), bits, z: 1 }
         let done = false
-        for (let i = 0; i < 600; i++) {
+        for (let i = 0; i < Math.max(600, len * 58); i++) {
           const before = p.z
           m.step(p, control, 40)
           const along = dir * (p.z - z)
@@ -201,7 +201,7 @@ test('Po odebraniu stanu ze schodów skręt i hamowanie dają te same pozycje', 
 
 test('Światła obu brzegów schodów trafiają w pionowe ścianki i mieszczą się w danych dla GPU', () => {
   let count = 0
-  for (const l of Object.values(levels)) {
+  for (const l of Object.values(halls)) {
     const lamps = stepLights(l),
       slots = stepUniforms(l)
     assert.equal(slots.count, lamps.length)

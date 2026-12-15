@@ -1,3 +1,4 @@
+import { quay } from '../shared/terminal.ts'
 import {
   angle,
   clamp,
@@ -146,7 +147,8 @@ export class Brain {
       escorts &&
       (rank % 2 === 0 || following || s.people.filter((p) => p.side === 1 && p.hp && p.bot).length === 1)
     if (
-      this.target?.clear &&
+      this.target &&
+      (this.target.clear || this.nav.level.id === 'terminal') &&
       me.progress < 1 &&
       (!runner || distance(me, this.target.pos) < (following ? 4.5 : 7.5))
     ) {
@@ -176,7 +178,9 @@ export class Brain {
       const weapon = gear[me.weapon]
       if (
         Math.abs(angle(theta - i.yaw)) < 0.2 &&
-        unobstructed(this.nav.level, eye(me), p) &&
+        (this.nav.level.id === 'terminal'
+          ? visible(this.nav.level, eye(me), p)
+          : unobstructed(this.nav.level, eye(me), p)) &&
         now % 43 < [18, 25, 33][skill] &&
         (weapon.auto || (now >= this.triggerUp && me.cool <= 1))
       ) {
@@ -218,7 +222,8 @@ export class Brain {
         if (inReach(site, 2.55)) i.bits |= keys.use
       } else if (!pos) {
         const gallery = me.side === 1 && rank === 3 ? level.rooms?.find((r) => r.name === 'Galeria') : null
-        pos = gallery ? point(gallery.x, gallery.z, gallery.floor) : this.guard(site, rank, me.side)
+        if (level.id === 'terminal' && (rank === 3 || rank === 8)) pos = point(site.x, 0, quay)
+        else pos = gallery ? point(gallery.x, gallery.z, gallery.floor) : this.guard(site, rank, me.side)
       }
     }
     if (mode === 'rescue' && (!pos || me.progress > 0)) {

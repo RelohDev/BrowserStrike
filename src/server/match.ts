@@ -33,6 +33,8 @@ import {
   type Body,
   type Control,
   type Player,
+  levelId,
+  roundTicks,
   type Rules,
   type Snapshot,
 } from '../shared/rules.ts'
@@ -54,6 +56,18 @@ const names = [
   'MATRYCA',
   'PUNKT',
   'PAPIER',
+  'DOK',
+  'PROM',
+  'BOJA',
+  'RAMA',
+  'FARBA',
+  'FOIL',
+  'ŁADUNEK',
+  'KABEL',
+  'FAZA',
+  'DELTA',
+  'FOKA',
+  'RUMPEL',
 ]
 const pos = (p: Vec): Vec => ({ x: p.x, y: p.y, z: p.z })
 export function zones(p: Body) {
@@ -151,20 +165,8 @@ export class Match {
           : { ...rules, course: false }
     this.rules = rules
     this.random = randomGenerator(rules.seed)
-    this.level =
-      custom ??
-      levels[
-        rules.mode === 'duel'
-          ? rules.expanded
-            ? 'hala-02'
-            : 'hala-01'
-          : rules.size === 2
-            ? 'drukarnia-mala'
-            : rules.size === 3
-              ? 'drukarnia-srednia'
-              : 'drukarnia'
-      ]
-    this.motion = new Motion(this.level)
+    this.motion = new Motion(custom ?? levels[levelId(rules)])
+    this.level = this.motion.level
     this.s = {
       t: 'state',
       tick: 0,
@@ -260,6 +262,10 @@ export class Match {
   startRound() {
     const s = this.s,
       r = this.rules
+    if (this.motion.panes.size) {
+      s.broken = []
+      this.motion.syncBroken(s.broken)
+    }
     s.round++
     s.epoch = (s.epoch ?? 0) + 1
     this.liveAt = 0
@@ -588,6 +594,11 @@ export class Match {
         } else if (!n && nearest < (w === 5 ? 1.6 : 95)) {
           const b = this.level.blocks.find((b) => Math.abs(rayBox(from, dir, b) - nearest) < 0.0001)
           if (b) {
+            if (b.pane !== undefined) {
+              const ids = (this.s.broken ??= [])
+              ids.push(b.pane)
+              this.motion.syncBroken(ids)
+            }
             e.material =
               b.surface ??
               (
@@ -629,7 +640,7 @@ export class Match {
         this.emit({ t: 'event', kind: 'action', id: p.id, pos: pos(p), reason: wait ? 'wait' : 'follow' })
       }
     }
-    if (p.climb) {
+    if (p.climb || p.ladder) {
       p.zoom = p.loading = p.burst = p.chain = 0
       p.cool = Math.max(0, p.cool - 1)
       if (p.flash > 0) p.flash--
@@ -686,7 +697,7 @@ export class Match {
   interact(p: Player, i: Control) {
     const s = this.s
     p.activity = ''
-    if (p.climb) {
+    if (p.climb || p.ladder) {
       p.progress = 0
       return
     }
@@ -863,7 +874,7 @@ export class Match {
     }
     if (s.phase === 'ready' && s.left <= 0) {
       s.phase = 'live'
-      s.left = this.duel ? 3600 : this.rules.size === 2 ? 3300 : 4200
+      s.left = roundTicks(this.rules)
       this.liveAt = s.tick
     }
     if (s.phase === 'ready') {
@@ -897,6 +908,7 @@ export class Match {
       const wasSliding = p.slide > 0,
         wasGround = p.ground,
         planted = contactIndex(p.pace)
+      const rung = Math.floor(p.y / 0.72)
       const jumped = this.motion.step(p, input, this.rules.brake)
       const sound = (kind: 'jump' | 'grip' | 'land' | 'foot' | 'slide') =>
         this.emit({
@@ -904,11 +916,12 @@ export class Match {
           kind,
           id: p.id,
           pos: pos(p),
-          material: surface(this.level, p),
+          material: p.ladder ? 'metal' : surface(this.level, p),
           ...(kind === 'jump' && p.climb ? { reason: 'climb' } : {}),
           ...(kind === 'land' ? { impact: p.impact } : {}),
         })
       if (!wasSliding && p.slide > 0) sound('slide')
+      if (p.ladder && rung !== Math.floor(p.y / 0.72)) sound('grip')
       if (jumped && !p.ground && p.vy > 0) sound('jump')
       if (p.climb && p.climb.step === 1 && p.climb.carry?.caught) sound('grip')
       if (!wasGround && p.ground && p.impact > 2.3) sound('land')

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { levels } from '../src/shared/level.ts'
+import { halls, levels } from '../src/shared/level.ts'
 import { probes } from '../src/shared/probes.ts'
 import { bake } from '../tools/lightBake.ts'
 
 test('Każda wbudowana mapa ma zgodne dane światła dla geometrii i materiałów', () => {
-  for (const level of Object.values(levels)) {
+  for (const level of Object.values(halls)) {
     const { w, h, d, path } = probes(level)
     const raw = gunzipSync(readFileSync('public' + path))
     assert.equal(raw.length, w * h * d * 12)

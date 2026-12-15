@@ -1,3 +1,4 @@
+import { terminal, type Ladder } from './terminal.ts'
 import { registerStairs } from './stairs.ts'
 import { puddle, wet, type Puddle } from './water.ts'
 export type Vec = { x: number; y: number; z: number }
@@ -19,6 +20,7 @@ export type Room = {
   surface?: Surface
 }
 export type Block = Vec & {
+  pane?: number
   w: number
   h: number
   d: number
@@ -30,6 +32,7 @@ export type Level = {
   name: string
   w: number
   d: number
+  ladders?: Ladder[]
   rooms?: Room[]
   puddles?: Puddle[]
   blocks: Block[]
@@ -314,9 +317,11 @@ function printworks(medium: boolean): Level {
     captives: [medium ? point(left + 6.8, -depth * 0.24) : point(left + 6, -2), point(east + 5, south - 3.6)],
   }
 }
-export const levels: Record<string, Level> = Object.fromEntries(
+export const halls: Record<string, Level> = Object.fromEntries(
   [arena(), duelHall(), oldHall(), printworks(true), printworks(false)].map((l) => [l.id, l]),
 )
+
+export const levels: Record<string, Level> = { ...halls, terminal: terminal(block, stairs) }
 
 // Slab intersection. Distances are in map units when dir is a unit vector.
 export function rayBox(o: Vec, dir: Vec, b: Block, inflate = 0) {

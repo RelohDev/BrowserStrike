@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { distance, floorHeight, type Level, type Vec } from '../shared/level.ts'
+import { levels, distance, floorHeight, type Level, type Vec } from '../shared/level.ts'
 import { bake, navQuery } from './navMesh.ts'
 
 const validateBytes = createRequire(import.meta.url)('gltf-validator').validateBytes
@@ -11,9 +11,14 @@ function check(ok: unknown, msg: string): asserts ok {
   if (!ok) throw Error(msg)
 }
 export function validate(level: Level) {
+  const port = level === levels.terminal
+  check(
+    port || (!level.ladders && level.blocks.every((b) => b.pane === undefined)),
+    'Mechanizmy Terminalu wymagają wbudowanej mapy',
+  )
   check(/^[\p{L}\p{N} _.-]{1,36}$/u.test(level.name), 'Nieprawidłowa nazwa')
   check(
-    [level.w, level.d].every((n) => Number.isSafeInteger(n) && n >= 5 && n <= 96),
+    [level.w, level.d].every((n) => Number.isSafeInteger(n) && n >= 5 && n <= (port ? 320 : 96)),
     'Nieprawidłowa skala poziomu',
   )
   check(
@@ -23,10 +28,10 @@ export function validate(level: Level) {
   for (const b of level.blocks) {
     check(
       finite(b) &&
-        Math.abs(b.x) < 100 &&
-        Math.abs(b.z) < 100 &&
+        Math.abs(b.x) < (port ? 160 : 100) &&
+        Math.abs(b.z) < (port ? 160 : 100) &&
         Math.abs(b.y) < 30 &&
-        [b.w, b.d, b.h].every((n) => Number.isFinite(n) && n > 0 && n <= 100),
+        [b.w, b.d, b.h].every((n) => Number.isFinite(n) && n > 0 && n <= (port ? 320 : 100)),
       'Nieprawidłowa bryła',
     )
     check(
@@ -35,7 +40,7 @@ export function validate(level: Level) {
     )
   }
   check(
-    level.starts.length === 2 && level.starts.every((s) => s.length >= 1 && s.length <= 6),
+    level.starts.length === 2 && level.starts.every((s) => s.length >= 1 && s.length <= (port ? 12 : 6)),
     'Brak miejsc startowych',
   )
   const starts = level.starts.flat()
@@ -98,7 +103,7 @@ export function validate(level: Level) {
     )
   }
   const nav = bake(level),
-    q = navQuery(nav)
+    q = navQuery(nav, port)
   try {
     for (const p of [
       ...starts.slice(1),

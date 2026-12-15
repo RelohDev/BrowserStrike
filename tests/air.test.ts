@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TellTale, hearVent, links, outlets, ventSound, vanes, revolutions } from '../src/client/air.ts'
-import { levels, point } from '../src/shared/level.ts'
+import { halls, levels, point } from '../src/shared/level.ts'
 
 test('Wloty na pięciu mapach mają zapas miejsca na wysokości postaci', () => {
-  for (const level of Object.values(levels)) {
+  for (const level of Object.values(halls)) {
     const vents = outlets(level)
     assert.ok(vents.length >= 2 && vents.length <= 4)
     for (const p of vents) {

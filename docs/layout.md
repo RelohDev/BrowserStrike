@@ -9,6 +9,15 @@ W 0.15 skrócono prasę przy dolnym wejściu do biura w Drukarni Średniej. Z bo
 | Drukarnia Mała    | 32 × 40         | Stara maszynownia, przesunięte linie maszyn, jeden cel A i boczny podest.    |
 | Drukarnia Średnia | 60 × 50         | Dwie hale, dwa cele, trzy przejścia i krótsze dojścia dla sześciu osób.      |
 | Drukarnia         | 78 × 68         | Hala offsetowa 44 × 68 m i sąsiednia ekspedycja 28 × 48 m dla dwunastu osób. |
+| Terminal Północny | 312 × 255       | 6 na 6 i 12 na 12, wiadukt, dwie antresole i cztery wieże obserwacyjne. |
+
+## Terminal Północny
+
+Na [placu](../public/terminal.jpg) można dotrzeć do obu stref na poziomie gruntu albo po wiadukcie długości 168 m. Strefa A leży 73 m na zachód od środka, B tyle samo na wschód. W Ewakuacji osoby do przeprowadzenia czekają w strefach pod wiaduktem, a wyjście znajduje się przy starcie CT. Odległość od środkowego startu do celu w linii prostej wynosi około 124 m.
+
+Na każdą antresolę i wieżę wchodzi się po schodach lub drabinie. Boty i eskorta korzystają ze schodów. Siatka nawigacji uwzględnia przejścia przy całych szybach. Boty widzą otwory po rozbiciu, ale planując dłuższą drogę, mogą wciąż wybrać obejście. Serwer utrzymuje osobny stan szyb i kolizji dla każdego pokoju. Wspólna siatka nie wymaga ponownego generowania podczas meczu.
+
+## Drukarnia
 
 A leży w hali offsetowej, B w ekspedycji. Na pełnej mapie budynki łączą wąskie przejście przy składzie papieru na północy, szersze przejście wysyłki na południu i przeszklony most między biurem mistrza a galerią. Most znajduje się 3,06 m nad parterem. Każda strona mostu ma wejście schodami od północy i od południa. Poza obrysem budynków i łączników nie ma podłogi. Na parterze pod antresolą można przejść na drugą stronę hali.
 

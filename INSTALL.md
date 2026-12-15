@@ -1,4 +1,4 @@
-# Instalacja Browser Strike 0.19.0 na Ubuntu Server
+# Instalacja Browser Strike 0.20.0 na Ubuntu Server
 
 Instrukcja dotyczy prywatnej sieci LAN. Na serwerze działają gra i brama Caddy. Gracze korzystają z Chrome lub Edge na komputerze z WebGL 2. Serwer nie potrzebuje GPU ani lokalnej instalacji Node.js. Do pierwszego pobrania i zbudowania obrazów potrzebny jest internet.
 
@@ -25,16 +25,16 @@ Wykonaj w Bash na serwerze. Paczka zawiera pliki do budowy obrazu, komplet zasob
 
 ```bash
 cd "$HOME"
-release=https://github.com/RelohDev/BrowserStrike/releases/download/v0.19.0
-archive=BrowserStrike-v0.19.0-server.tar.gz
+release=https://github.com/RelohDev/BrowserStrike/releases/download/v0.20.0
+archive=BrowserStrike-v0.20.0-server.tar.gz
 curl -fLO "$release/$archive" &&
   curl -fLO "$release/$archive.sha256" &&
   sha256sum --check "$archive.sha256" &&
   tar -xzf "$archive" &&
-  cd BrowserStrike-v0.19.0
+  cd BrowserStrike-v0.20.0
 ```
 
-Przejdź dalej tylko po poprawnym sprawdzeniu sumy i wejściu do katalogu. Zamiast paczki możesz sklonować [pełny kod wydania](https://github.com/RelohDev/BrowserStrike/tree/v0.19.0) poleceniem `git clone --branch v0.19.0 --depth 1 https://github.com/RelohDev/BrowserStrike.git BrowserStrike-v0.19.0` i wejść do tego katalogu.
+Przejdź dalej tylko po poprawnym sprawdzeniu sumy i wejściu do katalogu. Zamiast paczki możesz sklonować [pełny kod wydania](https://github.com/RelohDev/BrowserStrike/tree/v0.20.0) poleceniem `git clone --branch v0.20.0 --depth 1 https://github.com/RelohDev/BrowserStrike.git BrowserStrike-v0.20.0` i wejść do tego katalogu.
 
 ## 3. Ustaw adres, DNS i hasło
 
@@ -91,9 +91,15 @@ openssl x509 -in arena-root.crt -noout -fingerprint -sha256
 curl --fail --show-error --cacert arena-root.crt https://arena.home.arpa/api/status
 ```
 
-W odpowiedzi przed zalogowaniem oczekuj `"private":true`, `"auth":false` i `"version":13`. W tym API liczba 13 oznacza wersję protokołu. Numer gry 0.19.0 widać w menu.
+W odpowiedzi przed zalogowaniem oczekuj `"private":true`, `"auth":false` i `"version":14`. W tym API liczba 14 oznacza wersję protokołu. Numer gry 0.20.0 widać w menu.
 
 Otwórz **https://arena.home.arpa/** pod swoją nazwą. Wybierz **Graj z botem** do próby w pojedynkę. Do meczu sieciowego kliknij **Graj w LAN**, wpisz pseudonim oraz hasło. Drugi gracz otwiera ten sam adres i wybiera **Dołącz**. Sprawdź też, czy komputer spoza dozwolonej podsieci ma odmowę dostępu.
+
+### Test Terminalu Północnego
+
+Po aktualizacji z 0.19.0 odśwież stronę na każdym stanowisku. W menu powinna widnieć wersja 0.20.0. Na kafelku mapy wybierz **Punkty A/B → Terminal Północny → 12 na 12**. Kliknij **Wybierz**, a potem **Graj w LAN**. Gospodarz wybiera mapę dla pokoju. Dwie kolumny w lobby powinny zawierać po 12 miejsc. Boty uzupełniają wolne miejsca.
+
+W rozgrzewce sprawdź z drugiego stanowiska, czy po rozbiciu szyby można przejść przez otwór na obu komputerach. Po starcie rundy szyba powinna wrócić. Wersja 0.20.0 korzysta z tych samych usług i portów co poprzednia.
 
 ## Utrzymanie
 
@@ -116,4 +122,4 @@ Przed aktualizacją zachowaj bezpieczną kopię `.env`, `.secrets`, własnych ma
 | HTTP 403 | Zweryfikuj nazwę w przeglądarce, rekord DNS, podsieć i adres klienta widoczny dla Caddy. |
 | Błąd certyfikatu | Porównaj nazwę hosta i odcisk publicznego certyfikatu z bieżącym serwerem. |
 
-Więcej informacji zawierają [konfiguracja LAN](https://github.com/RelohDev/BrowserStrike/blob/v0.19.0/docs/lan.md) oraz [scenariusz testów](https://github.com/RelohDev/BrowserStrike/blob/v0.19.0/docs/playtest.md).
+Więcej informacji zawierają [konfiguracja LAN](https://github.com/RelohDev/BrowserStrike/blob/v0.20.0/docs/lan.md) oraz [scenariusz testów](https://github.com/RelohDev/BrowserStrike/blob/v0.20.0/docs/playtest.md).

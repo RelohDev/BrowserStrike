@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { levels, point, block } from '../src/shared/level.ts'
+import { halls, levels, point, block } from '../src/shared/level.ts'
 import { lightSlope, practicals, hallLamps } from '../src/shared/fixtures.ts'
 import { admitsBody } from '../src/client/bodyLight.ts'
 
@@ -21,7 +21,7 @@ test('Oprawy w hali mają jednakowe odstępy. Cień przemieszcza się płynnie m
     assert.ok(Math.abs(current.z - last.z) < 0.035)
     last = current
   }
-  for (const map of Object.values(levels)) {
+  for (const map of Object.values(halls)) {
     const all = practicals(map)
     assert.ok(all.every((light) => light.w > 0 && light.y > 1.8))
   }

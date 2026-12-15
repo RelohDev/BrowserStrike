@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { levels, surface, point, wallDistance } from '../src/shared/level.ts'
+import { halls, levels, surface, point, wallDistance } from '../src/shared/level.ts'
 import { depthAt, puddle, wet } from '../src/shared/water.ts'
 import { body, keys, idle } from '../src/shared/rules.ts'
 import { unitsPerStep } from '../src/shared/pace.ts'
@@ -10,7 +10,7 @@ import { renderSound, surfaces, impacts } from '../src/client/audio-palette.ts'
 
 test('Woda leży na betonie pod dachem na każdej z pięciu map i nie zalewa startów', () => {
   let total = 0
-  for (const level of Object.values(levels)) {
+  for (const level of Object.values(halls)) {
     assert.ok(level.puddles?.length)
     for (const start of level.starts.flat()) assert.equal(wet(level.puddles, start), false)
     for (const pool of level.puddles) {

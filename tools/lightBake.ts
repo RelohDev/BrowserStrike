@@ -4,7 +4,7 @@
 import { gzipSync } from 'node:zlib'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { levels, type Level, type Block, clamp } from '../src/shared/level.ts'
+import { halls, type Level, type Block, clamp } from '../src/shared/level.ts'
 import { hallLamps, narrowLamps } from '../src/shared/fixtures.ts'
 import { probes } from '../src/shared/probes.ts'
 
@@ -297,7 +297,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const selection = process.argv.slice(2).filter((s) => !s.startsWith('--'))
   const shifts = process.argv.includes('--night') ? [true] : [false, true]
   for (const night of shifts)
-    for (const level of Object.values(levels)) {
+    for (const level of Object.values(halls)) {
       if (selection.length && !selection.includes(level.id)) continue
       const start = performance.now()
       const { path } = probes(level, night)

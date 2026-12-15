@@ -45,6 +45,10 @@ export class Radar {
       c.fillStyle = color
       c.fillText(t, ...world(v))
     }
+    for (const ldr of l.ladders ?? []) {
+      c.fillStyle = '#ffcf53'
+      c.fillRect(ldr.x * scale - 3, -ldr.z * scale - 4, 6, 8)
+    }
     if (s.hostages.length) {
       label(l.rescue, 'E', '#92ffe5')
       for (const h of s.hostages) if (!h.saved && (me.side || h.leader < 0)) label(h.pos, '◆')
@@ -54,12 +58,13 @@ export class Radar {
       })
       if (s.device && (!me.side || s.site >= 0)) label(s.device, '◉', '#ffe16f')
     }
-    for (const p of s.people)
+    for (const p of l.ladders ? [...s.people.filter((p) => p.id !== me.id), me] : s.people)
       if (p.side === me.side && p.hp > 0) {
         const [x, y] = world(p),
           own = p.id === me.id
         c.save()
         c.translate(x, y)
+        if (l.ladders && !own) c.scale(0.63, 0.63)
         c.rotate(own ? yaw : p.yaw)
         c.beginPath()
         c.moveTo(0, own ? -21 : -13)

@@ -1,5 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import { flight } from './stairs.ts'
+import { ride } from './ladder.ts'
+import { flight, gradient } from './stairs.ts'
 import { stepAdvance } from './pace.ts'
 import { beginSlide, glide, finishSlide } from './slide.ts'
 import { climbAt, climbGoal, climbDuration, climbTuck, catchEdge, exitSpeed } from './climb.ts'
@@ -16,9 +17,13 @@ export class Motion {
   world = new RAPIER.World({ x: 0, y: 0, z: 0 })
   kcc = this.world.createCharacterController(0.012)
   capsule = this.world.createCollider(RAPIER.ColliderDesc.capsule(0.58, 0.32).setSensor(true))
+  readonly intact: Level
+  panes = new Map<number, RAPIER.Collider>()
+  private broken: number[] = []
   level: Level
   constructor(level: Level) {
-    this.level = level
+    this.intact = level
+    this.level = level.ladders ? { ...level } : level
     for (let index = 0; index < level.blocks.length; index++) {
       const b = level.blocks[index],
         stairs = flight(b)
@@ -32,9 +37,10 @@ export class Motion {
         index += stairs.count - 1
         continue
       }
-      this.world.createCollider(
+      const collider = this.world.createCollider(
         RAPIER.ColliderDesc.cuboid(b.w / 2, b.h / 2, b.d / 2).setTranslation(b.x, b.y, b.z),
       )
+      if (b.pane !== undefined) this.panes.set(b.pane, collider)
     }
     this.world.step()
     this.kcc.enableAutostep(0.22, 0.14, false)
@@ -42,11 +48,19 @@ export class Motion {
     this.kcc.setMaxSlopeClimbAngle(Math.PI / 4)
     this.kcc.setSlideEnabled(true)
   }
+  syncBroken(ids: readonly number[]) {
+    if (this.broken.length === ids.length && this.broken.every((id, i) => id === ids[i])) return
+    this.broken = ids.slice()
+    for (const [id, pane] of this.panes) pane.setEnabled(!ids.includes(id))
+    this.level.blocks = this.intact.blocks.filter((b) => b.pane === undefined || !ids.includes(b.pane))
+    this.world.step()
+  }
   step(p: Body, i: Control, brake: number) {
     const k = keys,
       jump = !!(i.bits & k.jump)
     p.yaw = i.yaw
     p.pitch = i.pitch
+    if (this.level.ladders && ride(this.level, p, i)) return false
     // Counters belong to the predicted body and are replayed from server snapshots.
     // Four frames to leave a ledge, five to request a jump just before landing.
     if (jump && !p.jump) p.jumpBuffer = 5
@@ -159,6 +173,19 @@ export class Motion {
     )
     const v = this.kcc.computedMovement(),
       grounded = this.kcc.computedGrounded()
+    // Far from the origin 32-bit contacts along the long ramps can jitter
+    // around the triangle seam. Project the drive onto the plane only when
+    // Rapier confirms an uninterrupted climb (never override a blocked move).
+    if (this.level.ladders && grounded && p.ground && p.vz) {
+      const slope = gradient(this.level, p, 0.055)
+      if (Math.abs(slope) > 0.449 && slope * p.vz > 0 && v.y > 0) {
+        const dz = (p.vz + p.vy * slope) / (HZ * (1 + slope * slope))
+        if (Math.abs(dz - v.z) < 0.016 && Math.abs(v.y - slope * v.z) < 0.019) {
+          v.y += slope * (dz - v.z)
+          v.z = dz
+        }
+      }
+    }
     // At rest on a slope Rapier can feed the contact offset back as a
     // horizontal push. Retain the vertical correction without creeping.
     if (p.ground && grounded && !p.vx && !p.vz && Math.hypot(v.x, v.z) < 0.00025) v.x = v.z = 0

@@ -215,7 +215,9 @@ function activate(r: Room) {
 }
 function parseRules(v: any): Rules {
   const mode = modes.includes(v?.mode) ? v.mode : 'duel'
-  const size = mode === 'duel' ? 1 : [2, 3, 6].includes(v?.size) ? v.size : 3
+  const terminal = mode !== 'duel' && v?.custom !== true && (v?.terminal === true || v?.size === 12)
+  const size =
+    mode === 'duel' ? 1 : terminal ? (v?.size === 6 ? 6 : 12) : [2, 3, 6].includes(v?.size) ? v.size : 3
   const useMap = v?.custom === true && !!custom && supports(info(custom.level), mode, size)
   return {
     ...standard,
@@ -225,6 +227,7 @@ function parseRules(v: any): Rules {
     night: v?.night === true && !useMap,
     lobby: mode !== 'duel' && v?.online === true,
     custom: useMap,
+    terminal,
     course: v?.course === true && mode === 'duel' && !useMap && !v?.online,
     online: v?.online === true,
     size,
