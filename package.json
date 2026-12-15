@@ -1,0 +1,58 @@
+{
+  "name": "browser-strike",
+  "version": "0.19.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "node src/server/index.ts --dev",
+    "local:snapshot": "npm run build && node tools/localSnapshot.ts",
+    "start": "node src/server/index.ts",
+    "build": "npm run check && vite build",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:e2e": "node tests/browser.ts",
+    "bench": "node tools/bench.ts",
+    "validate": "node tools/validate.ts",
+    "test:pair": "npm run validate -- sample && node tests/pair.ts",
+    "bake:light": "node tools/lightBake.ts",
+    "audit:mission": "node tools/missionAudit.ts",
+    "test:handoff": "node tests/handoff.ts",
+    "test:course": "node tests/course.ts",
+    "test:office": "node tests/office.ts",
+    "test:measure": "npm run build && node tests/measure.ts",
+    "test:visual": "node tests/visual.ts",
+    "test:lobby": "node tests/lobby.ts",
+    "test:soak": "node tests/soak.ts",
+    "test:duel": "node tests/duel.ts",
+    "test:net": "node tests/network.ts",
+    "format": "prettier --write 'src/**/*.{ts,css}' 'tests/*.ts' 'tools/*.ts' vite.config.ts tsconfig.json index.html",
+    "test:graphics": "node tests/graphics.ts",
+    "credits": "node tools/credits.ts",
+    "test:lan": "sh tests/lan.sh",
+    "test:map": "npm run validate -- sample && node tests/map.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
+    "@msgpack/msgpack": "^3.1.2",
+    "fflate": "^0.8.4",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "recast-navigation": "^0.44.0",
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@babylonjs/loaders": "^9.40.0",
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource/barlow": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@types/node": "^26.0.0",
+    "@types/ws": "^8.18.1",
+    "playwright": "1.58.2",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  }
+}

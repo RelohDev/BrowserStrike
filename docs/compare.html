@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Browser Strike • Porównanie oprawy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --accent: #ff8041;
+    }
+    body {
+      background: #121415;
+      color: #fbf9f0;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      margin: 0;
+      padding: 4vh 4vw;
+    }
+    main {
+      max-width: min(1460px, 156vh);
+      margin: auto;
+    }
+    header,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(22px, 2.4vw, 36px);
+      letter-spacing: -0.05em;
+      line-height: 1.04;
+      margin: 7px 0;
+    }
+    .brand {
+      font:
+        italic 900 14px/1.2 system-ui,
+        sans-serif;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+    }
+    .brand i {
+      color: var(--accent);
+    }
+    nav {
+      gap: 4px;
+      padding-block: 6px;
+    }
+    button {
+      color: #c8ccca;
+      background: transparent;
+      border: none;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #252829;
+    }
+    button[aria-pressed='true'] {
+      color: #1b1411;
+      background: var(--accent);
+    }
+    figure {
+      --at: 45%;
+      overflow: hidden;
+      margin: 0;
+      position: relative;
+      aspect-ratio: 1366/768;
+      background: #252829;
+    }
+    figure img,
+    figure input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      user-select: none;
+      pointer-events: none;
+    }
+    #earlier {
+      clip-path: inset(0 calc(100% - var(--at)) 0 0);
+    }
+    .line {
+      position: absolute;
+      inset: 0 auto 0 var(--at);
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 4px #0005;
+      transform: translateX(-1px);
+    }
+    .line::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 43px;
+      height: 43px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #141819df
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='m16 16-6 6 6 6m12-12 6 6-6 6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+      border: 2px solid white;
+    }
+    figure input {
+      opacity: 0;
+      cursor: ew-resize;
+      pointer-events: auto;
+      touch-action: pan-y;
+      appearance: none;
+    }
+    figure input::-webkit-slider-thumb {
+      appearance: none;
+      width: 1px;
+      height: 100%;
+    }
+    figure:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .tag {
+      position: absolute;
+      top: 14px;
+      font-weight: 650;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px;
+      color: #fff;
+      background: #15191ade;
+      border-radius: 3px;
+    }
+    #old {
+      left: 14px;
+    }
+    #new {
+      right: 14px;
+      border-left: 3px solid var(--accent);
+    }
+    footer {
+      color: #a7afad;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    select {
+      margin-left: 6px;
+      padding: 6px 10px;
+      background: #222629;
+      font: inherit;
+      color: #fbf9f0;
+      border: 1px solid #474f50;
+      border-radius: 5px;
+    }
+    footer b {
+      color: #f2f1e8;
+    }
+    @media (max-width: 680px) {
+      header {
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      nav {
+        width: 100%;
+      }
+      button {
+        padding: 9px 10px;
+        font-size: 14px;
+      }
+      .tag {
+        top: 6px;
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+      #old {
+        left: 6px;
+      }
+      #new {
+        right: 6px;
+      }
+      footer {
+        gap: 6px;
+      }
+      .line::after {
+        width: 27px;
+        height: 27px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <div class="brand">Browser <i>//</i> Strike</div>
+        <h1>Postacie, światło i materiały</h1>
+      </div>
+      <nav aria-label="Ujęcie">
+        <button data-scene="hall" aria-pressed="true">Hala 02</button>
+        <button data-scene="factory" aria-pressed="false">Drukarnia</button>
+        <button data-scene="crew" aria-pressed="false">Strój</button>
+        <button data-scene="office" aria-pressed="false">Biuro</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="latest" src="screens/hall-night.jpg" alt="Hala 02 nocą" />
+      <img id="earlier" src="screens/hall-day.jpg" alt="Hala 02 za dnia" />
+      <span class="tag" id="old">Dzień · Ultra</span>
+      <span class="tag" id="new" aria-live="polite">Noc · Ultra</span>
+      <div class="line"></div>
+      <input type="range" min="0" max="100" value="45" aria-label="Widoczna część lewego kadru" />
+    </figure>
+    <footer>
+      <span><b>Przesuń linię</b> myszą, palcem lub strzałkami.</span>
+      <label
+        >Porównanie
+        <select id="baseline">
+          <option value="panes19" selected>0.19.0 · Okna i plakaty</option>
+          <option value="signs18">0.18.0 · Oznaczenia i cienie</option>
+          <option value="staff17">0.17.0 · Załoga Drukarni</option>
+          <option value="detail16">0.16.0 · Światło i materiały</option>
+          <option value="hall">0.15.0 · Hala 02</option>
+          <option value="details">0.13.0 · Biuro i szkło</option>
+          <option value="lighting">0.12.0 · Cień i odbicie</option>
+          <option value="shift">0.10.0 · Dzień i noc</option>
+          <option value="before">Najstarsze ujęcie i 0.8.0</option>
+          <option value="07">0.7.0 i 0.8.0</option>
+        </select>
+      </label>
+      <span>WebGL 2 · 1366 × 768 · Ta sama kamera</span>
+    </footer>
+  </main>
+  <script>
+    const input = document.querySelector('input'),
+      figure = document.querySelector('figure')
+    const buttons = document.querySelectorAll('button')
+    const baseline = document.querySelector('#baseline')
+    const ordinary = Array.from(buttons, (b) => b.textContent)
+    const panes19 = {
+      hall: ['night-yard-sun', 'Hala 02'],
+      factory: ['yard-bay', 'Drukarnia'],
+      crew: ['yard-west', 'Hala 01'],
+      office: ['night-yard-bay', 'Nocna zmiana'],
+    }
+    const signs18 = {
+      hall: ['night-link-sign', 'Most'],
+      factory: ['dispatch-sign', 'Ekspedycja'],
+      crew: ['night-press-sign', 'Druk'],
+      office: ['proof-sign', 'Biuro'],
+    }
+    const staff17 = {
+      hall: ['worker', 'Drukarz'],
+      factory: ['foreman', 'Brygadzista'],
+      crew: ['escort', 'Eskorta'],
+      office: ['night-worker', 'Noc'],
+    }
+    const detail16 = {
+      hall: ['factory', 'Beton'],
+      factory: ['masonry', 'Słońce'],
+      crew: ['night-pool', 'Odbicia'],
+      office: ['stairs', 'Stopnie'],
+    }
+    const interior = {
+      hall: ['runner', 'Tor'],
+      factory: ['masonry', 'Mur'],
+      crew: ['extractor', 'Nawiew'],
+      office: ['night-extractor', 'Po zmroku'],
+    }
+    const details = {
+      hall: ['desk', 'Biurko'],
+      factory: ['glass', 'Szkło'],
+      crew: ['pool', 'Kałuża'],
+      office: ['office', 'Biuro'],
+    }
+    const lights = {
+      hall: ['night-reflected', 'Odbicie nocą'],
+      factory: ['reflected', 'Odbicie za dnia'],
+      crew: ['night-shadow-cast', 'Cień nocą'],
+      office: ['shadow-cast', 'Cień za dnia'],
+    }
+    let olderVersion = 'Dzień'
+    function slide() {
+      figure.style.setProperty('--at', input.value + '%')
+      input.setAttribute('aria-valuetext', input.value + '% · lewy kadr · ' + olderVersion)
+      document.querySelector('#old').hidden = +input.value < 19
+      document.querySelector('#new').hidden = +input.value > 81
+    }
+    input.addEventListener('input', slide)
+    slide()
+    for (const button of buttons)
+      button.onclick = () => {
+        const id = button.dataset.scene,
+          ultra = id !== 'office'
+        for (const option of buttons) option.setAttribute('aria-pressed', String(option === button))
+        const before = document.querySelector('#earlier'),
+          after = document.querySelector('#latest')
+        const previous = baseline.value === '07'
+        if (['hall', 'detail16', 'staff17', 'signs18', 'panes19'].includes(baseline.value)) {
+          const [version, scenes] = {
+            hall: [15, interior],
+            detail16: [16, detail16],
+            staff17: [17, staff17],
+            signs18: [18, signs18],
+            panes19: [19, panes19],
+          }[baseline.value]
+          const [name, title] = scenes[id]
+          const profile = name === 'factory' ? 'Wysoka' : 'Ultra'
+          before.src = 'screens/' + name + '-' + (version - 1) + '.jpg'
+          after.src = 'screens/' + name + '-' + version + '.jpg'
+          olderVersion = '0.' + (version - 1) + '.0 · ' + profile
+          before.alt = title + ' przed zmianami'
+          after.alt = title + ' po zmianach'
+          document.querySelector('#old').textContent = olderVersion
+          document.querySelector('#new').textContent = '0.' + version + '.0 · ' + profile
+          slide()
+          return
+        }
+        if (baseline.value === 'lighting') {
+          const [name, title] = lights[id]
+          before.src = 'screens/' + name + '-off.jpg'
+          after.src = 'screens/' + name + '-on.jpg'
+          olderVersion = 'Efekty wyłączone'
+          before.alt = title + ' bez cienia kontaktowego i odbicia postaci'
+          after.alt = title + ' z cieniem kontaktowym i odbiciem postaci'
+          document.querySelector('#old').textContent = olderVersion
+          document.querySelector('#new').textContent = 'Efekty włączone · Ultra'
+          slide()
+          return
+        }
+        if (baseline.value === 'shift' || baseline.value === 'details') {
+          const profile = ultra ? ' · Ultra' : ' · Wysoka'
+          olderVersion = 'Dzień'
+          const file = baseline.value === 'details' ? details[id][0] + '-13' : id
+          before.src = 'screens/' + file + '-day.jpg'
+          after.src = 'screens/' + file + '-night.jpg'
+          before.alt = button.textContent + ' za dnia'
+          after.alt = button.textContent + ' nocą'
+          document.querySelector('#old').textContent = 'Dzień' + profile
+          document.querySelector('#new').textContent = 'Noc' + profile
+          slide()
+          return
+        }
+        before.src = 'screens/' + id + '-' + baseline.value + '.jpg'
+        after.src = 'screens/' + id + '-08.jpg'
+        olderVersion = previous ? '0.7.0' : id === 'crew' ? '0.6.0' : '0.5.0'
+        document.querySelector('#old').textContent =
+          olderVersion + ((previous && ultra) || id === 'crew' ? ' · Ultra' : ' · Wysoka')
+        slide()
+        before.alt = button.textContent + ' przed zmianami'
+        after.alt = button.textContent + ' po zmianach'
+        document.querySelector('#new').textContent = '0.8.0 · ' + (ultra ? 'Ultra' : 'Wysoka')
+      }
+    baseline.onchange = () => {
+      buttons.forEach((b, i) => {
+        const names = { lighting: lights, details, hall: interior, detail16, staff17, signs18, panes19 }[
+          baseline.value
+        ]
+        b.textContent = names ? names[b.dataset.scene][1] : ordinary[i]
+      })
+      document.querySelector('button[aria-pressed="true"]').click()
+    }
+    if (location.hash === '#panes19') baseline.value = 'panes19'
+    if (location.hash === '#signs18') baseline.value = 'signs18'
+    if (location.hash === '#staff17') baseline.value = 'staff17'
+    if (location.hash === '#detail16') baseline.value = 'detail16'
+    if (location.hash === '#hall') baseline.value = 'hall'
+    if (location.hash === '#details') baseline.value = 'details'
+    if (location.hash === '#light') baseline.value = 'lighting'
+    if (location.hash === '#shift') baseline.value = 'shift'
+    baseline.onchange()
+  </script>
+</html>

@@ -1,0 +1,180 @@
+#hud:not(.running) > #course,
+#hud.running > :not(#course, #stats) {
+  display: none;
+}
+#game:has(#hud.running):not([hidden]) ~ #layer[hidden] ~ #notice {
+  bottom: calc(7.25% + 100px);
+}
+#course {
+  inset: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.25px;
+}
+.run-strip,
+#runGuide,
+#runTable,
+#runReady {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.run-strip,
+#runGuide,
+#runTable {
+  background: linear-gradient(112deg, #0d131bee, #192028ed);
+  box-shadow: 0 6px 21px #0108113d;
+}
+.run-strip {
+  top: 3%;
+  display: grid;
+  grid-template-columns: 68px 130px 160px;
+  min-height: 58px;
+  align-items: center;
+  text-align: center;
+  padding: 8px;
+}
+.run-strip b,
+.run-strip strong {
+  font: 700 33px/1 var(--cond);
+  grid-row: span 2;
+}
+.run-strip b {
+  font-size: 21px;
+  color: #ff994c;
+  border-right: 1px solid #fff3;
+}
+.run-strip span {
+  font-size: 14px;
+  text-align: left;
+  padding-left: 9px;
+}
+#runBot {
+  color: #bfd1da;
+}
+#runBar {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 3px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.19s ease-out;
+}
+#runReady {
+  top: 20%;
+  font: 400 clamp(44px, 9vh, 94px)/1 Anton;
+  text-transform: uppercase;
+  text-shadow: 0 3px 20px #000b;
+}
+#runTime.urgent {
+  color: #ff915d;
+}
+#runGuide {
+  display: grid;
+  grid-template-columns: 56px auto;
+  align-items: center;
+  bottom: 7.25%;
+  min-width: 298px;
+  min-height: 84px;
+  gap: 6px 10px;
+  padding: 12px 21px 14px 14px;
+}
+#runName {
+  font: 700 22px/1.1 var(--cond);
+  text-transform: uppercase;
+}
+#runAction {
+  font-size: 14px;
+  color: #d9e2e8;
+  min-height: 21px;
+}
+#runCompass {
+  grid-row: span 2;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #ff843610;
+  border: 1px solid #ff9a5659;
+  border-radius: 50%;
+}
+#runArrow {
+  width: 24px;
+  height: 31px;
+  background: #ff853e;
+  clip-path: polygon(50% 1%, 98% 90%, 50% 69%, 2% 90%);
+}
+#runHelp {
+  position: absolute;
+  bottom: 2.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 13px;
+  text-shadow:
+    0 1px 3px #000,
+    0 1px 8px #000;
+}
+#course kbd {
+  padding: 1px 6px;
+  background: #0d141aca;
+}
+#runTable {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-top: 3px solid var(--accent);
+  padding: 16px;
+  width: min(510px, 95vw);
+  background: #12181afa;
+}
+.splits {
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 15px;
+  white-space: nowrap;
+}
+.splits .next {
+  color: #ff9958;
+  background: #ff96470e;
+}
+.time-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.time-result strong {
+  font: 700 38px/1 var(--cond);
+}
+@media (max-height: 600px) {
+  #runGuide {
+    bottom: 4%;
+    min-height: 68px;
+    padding: 6px 20px 7px 10px;
+  }
+  #runHelp {
+    left: 2%;
+    transform: none;
+    bottom: 5%;
+  }
+  #runTable td,
+  .splits td {
+    padding: 4px;
+  }
+  .run-strip {
+    min-height: 42px;
+    padding: 4px;
+  }
+}
+@media (max-width: 850px) {
+  #runHelp {
+    display: none;
+  }
+  #runGuide {
+    bottom: 4%;
+  }
+  #hud.running #stats {
+    top: 22%;
+    font-size: 11px;
+  }
+}

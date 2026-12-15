@@ -1,0 +1,29 @@
+# Ephemeral integration test. No host ports, deployment secrets or production volumes.
+services:
+  game:
+    image: browser-strike-game:latest
+    environment:
+      PUBLIC_ORIGIN: https://arena.test
+      SECRET_FILE: /tmp/arena
+    entrypoint: ["node", "/app/tests/lan.ts", "start"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./lan.ts:/app/tests/lan.ts:ro
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      ARENA_HOST: arena.test
+      ARENA_NET: private_ranges
+    volumes:
+      - ../Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data
+      - /config
+    networks:
+      default:
+        aliases: [arena.test]
+networks:
+  default:
+    internal: true

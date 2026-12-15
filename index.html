@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Strike</title>
+    <link rel="icon" type="image/svg+xml" href="/brand.svg" />
+    <link rel="preload" as="image" href="/arena.webp" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path
+          d="m9.7 2-.6 2.5-2.2 1.3-2.6-.6-2 3.6L4.2 11v2l-1.9 2.2 2 3.6 2.6-.6 2.2 1.3.6 2.5h4.6l.6-2.5 2.2-1.3 2.6.6 2-3.6-1.9-2.2v-2l1.9-2.2-2-3.6-2.6.6-2.2-1.3-.6-2.5Z"
+        />
+        <circle cx="12" cy="12" r="3.3" />
+      </symbol>
+      <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 3-11 2 3h4" /></symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6" /></symbol>
+      <symbol id="lan" viewBox="0 0 24 24">
+        <rect x="8" y="2" width="8" height="6" rx=".7" />
+        <rect x="2" y="16" width="7" height="6" rx=".7" />
+        <rect x="15" y="16" width="7" height="6" rx=".7" />
+        <path d="M12 8v4M5.5 16v-4h13v4" />
+      </symbol>
+      <symbol id="bot" viewBox="0 0 24 24">
+        <path d="M12 4v3M10.5 3h3M2 12v4m20-4v4" />
+        <rect x="4" y="7" width="16" height="13" rx="3" />
+        <path d="M9 12v3m6-3v3" stroke-width="2.6" />
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="forward" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" /></symbol>
+      <symbol id="key" viewBox="0 0 24 24">
+        <rect x="1" y="5" width="22" height="14" rx="2" />
+        <path d="M5 9h.4m3 0h.4m3 0h.4m3 0h.4m3 0h.4M5 12h.4m3 0h.4m3 0h.4m3 0h.4m3 0h.4M8 15h8" />
+      </symbol>
+      <symbol id="exit" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19" /></symbol>
+      <symbol id="map" viewBox="0 0 24 24">
+        <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
+      </symbol>
+      <symbol id="tune" viewBox="0 0 24 24">
+        <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+        <circle cx="8.5" cy="7" r="2.5" />
+        <circle cx="15.5" cy="17" r="2.5" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z" fill="currentColor" /></symbol>
+    </svg>
+    <main id="home">
+      <header>
+        <div class="brand"><img src="/brand.svg" alt="Browser Strike" /></div>
+        <nav>
+          <button class="selected" id="playTab">
+            <svg><use href="#target" /></svg>Graj
+          </button>
+          <button data-panel="settings">
+            <svg><use href="#gear" /></svg>Ustawienia
+          </button>
+          <button data-panel="diagnostics">
+            <svg><use href="#pulse" /></svg>Diagnostyka
+          </button>
+        </nav>
+        <div class="tools">
+          <span id="status"><i></i><span>Łączenie…</span></span>
+          <button id="audio" aria-label="Wycisz dźwięk" title="Dźwięk">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button id="fullscreen" aria-label="Pełny ekran" title="Pełny ekran">
+            <svg><use href="#expand" /></svg>
+          </button>
+        </div>
+      </header>
+      <section class="launch">
+        <h1 aria-label="Browser Strike"><span>Browser</span><span>Strike</span></h1>
+        <div class="choices">
+          <div id="difficulty">
+            <span>Poziom bota</span>
+            <div>
+              <button id="easier" aria-label="Łatwiejszy bot">
+                <svg class="flip"><use href="#next" /></svg>
+              </button>
+              <button id="skill" title="Zmień poziom trudności">
+                <i class="bars"><b></b><b></b><b></b></i><strong>Normalny</strong>
+              </button>
+              <button id="harder" aria-label="Trudniejszy bot">
+                <svg><use href="#next" /></svg>
+              </button>
+            </div>
+          </div>
+          <button class="action primary" id="solo">
+            <svg><use href="#bot" /></svg>Graj z botem<svg><use href="#forward" /></svg>
+          </button>
+          <button class="action secondary" id="local">
+            <svg><use href="#lan" /></svg>Graj w LAN<svg><use href="#next" /></svg>
+          </button>
+        </div>
+      </section>
+      <button id="mapCard" data-panel="modes" aria-label="Zmień tryb i mapę">
+        <img id="thumbnail" src="/hall.webp" alt="" />
+        <span><small id="modeTitle">Pojedynek • 1 na 1</small><strong id="levelTitle">Hala 01</strong></span>
+        <svg><use href="#tune" /></svg>
+      </button>
+      <footer>
+        <button data-panel="controls">
+          <svg><use href="#key" /></svg>Sterowanie</button
+        ><span
+          ><a href="/credits.txt" target="_blank" rel="noopener">Licencje</a>　Browser Strike
+          <em>//</em> v0.19.0</span
+        >
+      </footer>
+    </main>
+    <section id="game" hidden>
+      <canvas id="canvas" tabindex="0" aria-label="Arena Browser Strike"></canvas>
+      <div id="hud">
+        <div id="course">
+          <div class="run-strip"><b id="runCount"></b><strong id="runTime"></strong><span id="runSplit"></span><span id="runBot"></span><i id="runBar"></i></div>
+          <strong id="runReady"></strong>
+          <div id="runGuide"><div id="runCompass"><i id="runArrow"></i></div><b id="runName"></b><span id="runAction"></span></div>
+          <span id="runHelp"></span>
+          <div id="runTable" hidden></div>
+        </div>
+        <div id="scope" hidden></div>
+        <div id="flash"></div>
+        <div id="hurt"></div>
+        <div id="score">
+          <b>0</b>
+          <div><span>01:00</span><small>RUNDA 1</small></div>
+          <b>0</b>
+        </div>
+        <div id="goal"></div>
+        <div id="team"></div>
+        <div id="feed"></div>
+        <div id="marks"></div>
+        <canvas id="radar" width="420" height="420" hidden aria-label="Radar drużynowy"></canvas>
+        <div id="kit"></div>
+        <div id="armor"></div>
+        <div id="eliminations"></div>
+        <div id="direction" hidden></div>
+        <div id="hp"></div>
+        <div id="ammo"></div>
+        <div id="cross" hidden><i></i><i></i><i></i><i></i></div>
+        <div id="hit"></div>
+        <div id="message"></div>
+        <div id="context"></div>
+        <div id="help"><kbd>Esc</kbd> Menu <kbd id="helpScore">Tab</kbd> Wyniki</div>
+        <pre id="stats" hidden></pre>
+        <div id="board" hidden></div>
+      </div>
+    </section>
+    <div id="layer" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="heading" id="panel"></section>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

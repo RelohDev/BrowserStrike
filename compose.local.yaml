@@ -1,0 +1,22 @@
+name: browser-strike-local
+services:
+  game:
+    build: .
+    image: browser-strike-game:latest
+    environment:
+      LOCAL_CONTAINER: "1"
+      PORT: "${LOCAL_PORT:-4783}"
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-4783}:${LOCAL_PORT:-4783}/tcp"
+    volumes:
+      - ./maps:/app/maps:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/api/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      start_period: 12s
+      timeout: 4s
+      retries: 4
+    restart: unless-stopped

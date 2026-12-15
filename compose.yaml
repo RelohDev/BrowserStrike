@@ -1,0 +1,34 @@
+name: browser-strike
+services:
+  game:
+    build: .
+    user: "${ARENA_UID:-1000}:${ARENA_GID:-1000}"
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: "https://${ARENA_HOST:?Ustaw ARENA_HOST w .env}"
+    secrets:
+      - arena
+    volumes:
+      - ./maps:/app/maps:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [game]
+    environment:
+      ARENA_HOST: "${ARENA_HOST}"
+      ARENA_NET: "${ARENA_NET:?Ustaw ARENA_NET w .env}"
+    ports:
+      - "${ARENA_IP:?Ustaw ARENA_IP w .env}:443:443/tcp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+secrets:
+  arena:
+    file: ./.secrets/arena
+volumes:
+  certificates:
+  caddy_config:
